@@ -227,7 +227,7 @@ function refrescar(skipS){if(rf0)return rf0;soft(1);cl=true;const t0=Date.now();
  rf0=(async()=>{try{const q0=fila().length;if(!q0)flush();const lp=(async()=>{if(q0){await flush();cp=null}const x=cp?await cp:null;cp=null;return aplicaFila(x||await buscaC())})();
   const [g,L]=await Promise.all([skipS?null:getE().catch(e=>{if(e.message=='login')throw e;return null}),lp]);
   if(g&&sd<=t0&&!dirty){S=Array.isArray(g)?{}:g;SO=true;revSet(REVOF.get(g));if(norm())save()}
-  cl=false;lastRf=Date.now();aplicaC(L,t0);pfSyncPg();pgRep();try{if(mig125())save()}catch(e2){}try{fix136();fix137();fix138()}catch(e3){}try{if(meuMig()|meuSync())save()}catch(e3){}}catch(e){cl=false;if(e.message!='login'&&isNet(e))setOff(true);if(e.message!='login')toast('Não foi possível atualizar os clientes: '+String(e.message).slice(0,90));lista()}finally{soft(-1);rf0=0}})();return rf0}
+  cl=false;lastRf=Date.now();aplicaC(L,t0);pfSyncPg();pgRep();try{if(mig125())save()}catch(e2){}try{fix136();fix137();fix138();if(fix156())save()}catch(e3){}try{if(meuMig()|meuSync())save()}catch(e3){}}catch(e){cl=false;if(e.message!='login'&&isNet(e))setOff(true);if(e.message!='login')toast('Não foi possível atualizar os clientes: '+String(e.message).slice(0,90));lista()}finally{soft(-1);rf0=0}})();return rf0}
 /* ===== v129: contas de anúncios (coluna R da planilha): SIM = Conta Rotativa, ESPECIAL = Conta Fidelidade, NÃO = fora ===== */
 const CTN={SIM:'Conta Rotativa',ESPECIAL:'Conta Fidelidade'};let CTA=null,CTAt=0;
 async function ctGet(f){if(!f&&CTA&&Date.now()-CTAt<120000)return CTA;const j=await tfx('contas',f?{forca:1}:{});const m={};j.L.forEach(x=>{const k=rcN(x.c);if(!m[k]||CTN[x.r]||!CTN[m[k].r])m[k]=x});CTA={...j,m};CTAt=Date.now();return CTA}
@@ -438,10 +438,14 @@ const rbReemb=run(async()=>{const est=r2(S.reembEst||0),r=await pm('Reembolso da
  const V=num(r);if(!(V>0)||!String(r).trim())return alert('Valor inválido.');const dif=r2(V-est);
  if(!confirm('Reembolsar '+brl(V)+'?\n\n• Sai do saldo da empresa e entra no seu saldo pessoal.\n• Estimativa do app: '+brl(est)+' · diferença: '+(dif>=0?'+':'−')+brl(Math.abs(dif))+(dif?(dif>0?' (a Meta cobrou mais: o custo de anúncios do mês sobe)':' (a Meta cobrou menos: o custo de anúncios do mês cai)'):'')+'\n• O "a reembolsar" desse período zera.'))return;
  await rbDo(V);toast('Reembolso de '+brl(V)+' registrado ✔');fin()});
+/* v156 (dono 30/11): o reembolso da Meta (empresa → conta pessoal, que paga o cartão dos anúncios) entra na AMR como despesa */
+const AMR_RB=['reembolso de anúncios (Meta)','transferência para conta pessoal'];
+function amrRb(x){const a=amrS();if(a.rows.some(r=>r.rb===x.ts))return false;a.rows.push({id:amrId(),dt:x.dt,d:AMR_RB[0],f:AMR_RB[1],v:r2(x.v),t:'R',rb:x.ts});S.amrDt=Date.now();return true}
+function fix156(){if(!S||!S.mes||S.v156)return false;S.v156=1;(S.reembLog||[]).forEach(x=>{const p=String(x.dt||'').split('/');if(p.length===3&&p[1]+'/'+p[2]===S.mes&&x.v>0)amrRb(x)});return true}
 async function rbDo(V){const est=r2(S.reembEst||0),dif=r2(V-est);
  S.saldoEA=r2((S.saldoEA||0)-V);S.saldoPA=r2((S.saldoPA||0)+V);S.reemb=r2((S.reemb||0)-est);S.reembEst=0;
  if(dif){S.cartaoPA=r2((S.cartaoPA||0)+dif);S.custoAj=r2((S.custoAj||0)+dif)}
- (S.reembLog=S.reembLog||[]).push({ts:Date.now(),dt:fm(new Date()),v:V,est,dif});S.rbAv=null;S.rbDone=iso(hoje());await save()}
+ const ts_=Date.now();(S.reembLog=S.reembLog||[]).push({ts:ts_,dt:fm(new Date()),v:V,est,dif});amrRb({ts:ts_,dt:fm(new Date()),v:V});S.rbAv=null;S.rbDone=iso(hoje());await save()}
 const fin=run(async()=>{window.vcur='fp';if(diario())await save();const FP=fpHtml();if(S.lvMsg){S.lvMsg=0;await save();toast('Livre recalculado com a fórmula corrigida: '+brl(livreAtual()))}
  const cd=r2(cdOf('GOLD')),sd=saldoPf()+saldoEf(),ct=cartP()+cartEf(),fat=FAT(),imp=r2(fat*IP()/100),an=CUS(),ma=S.meuTotal||0,pn=pendN(),lucro=r2(fat+pn-imp-an-ma),cl=lucro>=0?'#1B5E20':'#B71C1C';
  $('#v5').innerHTML=`<h2>GESTÃO FINANCEIRA</h2><div style="display:flex;gap:10px"><button class="bg" style="background:#1976D2;margin:0 0 6px;border-radius:14px;height:60px" onclick="hist()">📢 RELATÓRIO</button><button class="bg" style="background:#455A64;margin:0 0 6px;border-radius:14px;height:60px" onclick="hist()">📂 HISTÓRICO</button></div>
@@ -1600,7 +1604,7 @@ const amrConc=run(async(k,lim)=>{const nx=amrNome(S.mes);
  else if(!confirm('Marcar '+amrNome(amrMes(k))+' como concluído? A aba da planilha não será alterada.'))return;
  (S.amrOk=S.amrOk||{})[k]=1;await save();toast('Mês concluído ✔');amr(amrKey(S.mes))});
 const amrLs=run(async k=>{const R=amrRef(k)||{rows:[]},ky=s=>s.split('/').reverse().join(''),L=[...(R.rows||[])].sort((a,b)=>ky(a.dt)<ky(b.dt)?-1:1),tot=r2(L.reduce((a,x)=>a+x.v,0));
- $('#v6').innerHTML=`<h2>LANÇAMENTOS — ${esc(amrNome(amrMes(k)))}</h2><div class="lb" style="text-align:center">⚙️ = veio de um fixo pago · ↩️ = estorno. As vendas vêm das NFs da planilha.</div>${L.map(x=>`<div class="card" style="margin:6px 0;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.t==='E'?'↩️ ':x.t==='F'?'⚙️ ':''}${esc(x.d)}</b><b style="color:#C62828;white-space:nowrap">${brl(x.v)}</b></div><div style="color:#777;font-size:13px">${esc(x.dt)} · ${esc(x.f||'')}${x.cli?' · '+esc(x.cli):''}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="bt" style="height:32px;font-size:13px;padding:0 12px" onclick="amrForm('${x.t==='E'?'E':'D'}','${k}','${x.id}')">✏️ EDITAR</button><button class="bt" style="height:32px;font-size:13px;padding:0 12px" onclick="amrDel('${k}','${x.id}')">🗑 APAGAR</button></div></div>`).join('')||'<p style="text-align:center;color:#777">Nenhum lançamento ainda.</p>'}<div style="font-size:18px;margin:10px 0">Total: <b>${brl(tot)}</b></div>${btn('VOLTAR','#9E9E9E',`amr('${k}')`)}`;tela('v6');scrollTo(0,0)});
+ $('#v6').innerHTML=`<h2>LANÇAMENTOS — ${esc(amrNome(amrMes(k)))}</h2><div class="lb" style="text-align:center">⚙️ = veio de um fixo pago · ↩️ = estorno. As vendas vêm das NFs da planilha.</div>${L.map(x=>`<div class="card" style="margin:6px 0;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.t==='E'?'↩️ ':x.t==='F'?'⚙️ ':x.t==='R'?'💸 ':''}${esc(x.d)}</b><b style="color:#C62828;white-space:nowrap">${brl(x.v)}</b></div><div style="color:#777;font-size:13px">${esc(x.dt)} · ${esc(x.f||'')}${x.cli?' · '+esc(x.cli):''}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="bt" style="height:32px;font-size:13px;padding:0 12px" onclick="amrForm('${x.t==='E'?'E':'D'}','${k}','${x.id}')">✏️ EDITAR</button><button class="bt" style="height:32px;font-size:13px;padding:0 12px" onclick="amrDel('${k}','${x.id}')">🗑 APAGAR</button></div></div>`).join('')||'<p style="text-align:center;color:#777">Nenhum lançamento ainda.</p>'}<div style="font-size:18px;margin:10px 0">Total: <b>${brl(tot)}</b></div>${btn('VOLTAR','#9E9E9E',`amr('${k}')`)}`;tela('v6');scrollTo(0,0)});
 const amrDel=run(async(k,id)=>{const R=amrRef(k);if(!R||!confirm('Apagar este lançamento da AMR?'))return;R.rows=R.rows.filter(x=>x.id!==id);S.amrDt=Date.now();await save();amrLs(k)});
 const amrPre=()=>{const i=$('#afp').value;if(i==='')return;const p=AMRP[+i];$('#afd').value=p[0];$('#aff').value=p[1];if(+i===0&&!num($('#afv').value))$('#afv').value=cartEf().toLocaleString('pt-BR',{minimumFractionDigits:2})};
 const amrForm=run(async(t,k,id,cartao)=>{const R=amrRef(k)||{rows:[]},r=id?R.rows.find(x=>x.id===id):null,est=t==='E',[mm,aa]=amrMes(k).split('/').map(Number),ult=fm(new Date(aa,mm,0)),dh=k===amrKey(S.mes)?fm(new Date()):ult,
@@ -2306,7 +2310,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=155;
+const VERSAO=156;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
