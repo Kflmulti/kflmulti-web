@@ -227,7 +227,7 @@ function refrescar(skipS){if(rf0)return rf0;soft(1);cl=true;const t0=Date.now();
  rf0=(async()=>{try{const q0=fila().length;if(!q0)flush();const lp=(async()=>{if(q0){await flush();cp=null}const x=cp?await cp:null;cp=null;return aplicaFila(x||await buscaC())})();
   const [g,L]=await Promise.all([skipS?null:getE().catch(e=>{if(e.message=='login')throw e;return null}),lp]);
   if(g&&sd<=t0&&!dirty){S=Array.isArray(g)?{}:g;SO=true;revSet(REVOF.get(g));if(norm())save()}
-  cl=false;lastRf=Date.now();aplicaC(L,t0);pfSyncPg();pgRep();try{if(mig125())save()}catch(e2){}try{fix136();fix137();fix138();if(fix156())save()}catch(e3){}try{if(meuMig()|meuSync())save()}catch(e3){}}catch(e){cl=false;if(e.message!='login'&&isNet(e))setOff(true);if(e.message!='login')toast('Não foi possível atualizar os clientes: '+String(e.message).slice(0,90));lista()}finally{soft(-1);rf0=0}})();return rf0}
+  cl=false;lastRf=Date.now();aplicaC(L,t0);pfSyncPg();pgRep();try{if(mig125())save()}catch(e2){}try{fix136();fix137();fix138();const f6=fix156(),f7=fix157();if(f6||f7)save()}catch(e3){}try{if(meuMig()|meuSync())save()}catch(e3){}}catch(e){cl=false;if(e.message!='login'&&isNet(e))setOff(true);if(e.message!='login')toast('Não foi possível atualizar os clientes: '+String(e.message).slice(0,90));lista()}finally{soft(-1);rf0=0}})();return rf0}
 /* ===== v129: contas de anúncios (coluna R da planilha): SIM = Conta Rotativa, ESPECIAL = Conta Fidelidade, NÃO = fora ===== */
 const CTN={SIM:'Conta Rotativa',ESPECIAL:'Conta Fidelidade'};let CTA=null,CTAt=0;
 async function ctGet(f){if(!f&&CTA&&Date.now()-CTAt<120000)return CTA;const j=await tfx('contas',f?{forca:1}:{});const m={};j.L.forEach(x=>{const k=rcN(x.c);if(!m[k]||CTN[x.r]||!CTN[m[k].r])m[k]=x});CTA={...j,m};CTAt=Date.now();return CTA}
@@ -441,6 +441,8 @@ const rbReemb=run(async()=>{const est=r2(S.reembEst||0),r=await pm('Reembolso da
 /* v156 (dono 30/11): o reembolso da Meta (empresa → conta pessoal, que paga o cartão dos anúncios) entra na AMR como despesa */
 const AMR_RB=['reembolso de anúncios (Meta)','transferência para conta pessoal'];
 function amrRb(x){const a=amrS();if(a.rows.some(r=>r.rb===x.ts))return false;a.rows.push({id:amrId(),dt:x.dt,d:AMR_RB[0],f:AMR_RB[1],v:r2(x.v),t:'R',rb:x.ts});S.amrDt=Date.now();return true}
+/* v157 (dono 01/12): a virada de novembro rodou já em 01/12 e somou 29 dias de retiradas previstas (29 × 227,66 = 6.602,14) ao mês fechado; devolve ao livre uma vez */
+function fix157(){if(!S||S.v157||S.mes!=='12/2026')return false;S.v157=1;if(Math.abs((S.lvC||0)-8124.89)<0.02){S.lvC=r2(S.lvC+6602.14);S.lvFix157=Date.now()}return true}
 function fix156(){if(!S||!S.mes||S.v156)return false;S.v156=1;(S.reembLog||[]).forEach(x=>{const p=String(x.dt||'').split('/');if(p.length===3&&p[1]+'/'+p[2]===S.mes&&x.v>0)amrRb(x)});return true}
 async function rbDo(V){const est=r2(S.reembEst||0),dif=r2(V-est);
  S.saldoEA=r2((S.saldoEA||0)-V);S.saldoPA=r2((S.saldoPA||0)+V);S.reemb=r2((S.reemb||0)-est);S.reembEst=0;
@@ -784,7 +786,7 @@ const lucroMes=()=>r2(FAT()+pendN()-r2(FAT()*IP()/100)-CUS()-(S.meuTotal||0));
 const META_DEF=25000;
 function metaV(){const v=S.meta&&S.meta.v;return v>0?v:META_DEF}
 function dimDe(mes){const[m,a]=String(mes||fm(hoje()).slice(3)).split('/').map(Number);return new Date(a,m,0).getDate()}
-function metaCustos(mes){const dim=dimDe(mes),fx=(S.fixos||[]).filter(x=>!x.var&&!x.tp&&!/^Imposto \d\d\/\d{4}$/.test((x.nome||'').trim())),f=sc=>r2(fx.filter(x=>(x.sc||'P')===sc).reduce((t,x)=>t+(x.valor||0),0)),fE=f('E'),fP=f('P'),lim=r2(limItens().reduce((t,x)=>t+x.L,0)),meu=S.mtMeu?(mes===S.mes?r2((S.meuTotal||0)+Math.max(0,dim-new Date().getDate())*meuHoje()):r2(meuHoje()*dim)):(S.meuAtivo?r2(MD()*dim):0),fd=r2(FD()*dim);return{fE,fP,lim,meu,fd,tot:r2(fE+fP+lim+meu+fd),dim}}
+function metaCustos(mes){const dim=dimDe(mes),fx=(S.fixos||[]).filter(x=>!x.var&&!x.tp&&!/^Imposto \d\d\/\d{4}$/.test((x.nome||'').trim())),f=sc=>r2(fx.filter(x=>(x.sc||'P')===sc).reduce((t,x)=>t+(x.valor||0),0)),fE=f('E'),fP=f('P'),lim=r2(limItens().reduce((t,x)=>t+x.L,0)),meu=S.mtMeu?(mes===fm(hoje()).slice(3)?r2((S.meuTotal||0)+Math.max(0,dim-new Date().getDate())*meuHoje()):(mes===S.mes?r2(S.meuTotal||0):r2(meuHoje()*dim))):(S.meuAtivo?r2(MD()*dim):0),fd=r2(FD()*dim);return{fE,fP,lim,meu,fd,tot:r2(fE+fP+lim+meu+fd),dim}}
 function gastosFora(){const ln=new Set(limItens().map(x=>x.n.trim().toLowerCase()));let g=0;limItens().forEach(x=>{g+=Math.max(0,catGasto(x.n)-x.L)});(S.vars||[]).forEach(x=>{if(x.fx)return;if(!ln.has((x.d||'').trim().toLowerCase()))g+=x.v||0});return r2(g)}
 function lcDe(x){return x.lc!=null?x.lc:r2(x.v-(x.imp!=null?x.imp:x.v*IP()/100)-(x.cu||0))}
 function metaCalc(mes){const cur=fm(hoje()).slice(3);mes=mes||cur;const M=metaV(),C=metaCustos(mes),en=(S.ent||[]).filter(x=>String(x.dt||'').slice(3)===mes&&!x.dev),br=r2(en.reduce((t,x)=>t+x.v,0)+(mes===cur?(S.fatAj||0):0)),lc=r2(en.reduce((t,x)=>t+lcDe(x),0)),rate=C.tot/M,cob=r2(Math.min(br,M)*rate),impMes=r2(en.reduce((t,x)=>t+(x.imp!=null?x.imp:r2(x.v*IP()/100)),0)),gx=gastosFora(),livreMes=r2(lc-cob-gx),res=r2(lc-C.tot-gx),dim=C.dim,d=mes===cur?hoje().getDate():dim,df=mes===cur?r2(d-1+((n=>n.getHours()*60+n.getMinutes())(new Date()))/1440):dim,rho=br>0&&lc>0?lc/br:76.2/150,eqBr=r2((C.tot+gx)/rho),faltaEq=r2(Math.max(0,eqBr-br)),esp=r2(M*df/dim),dif=r2(br-esp),dias=r2(dif/(M/dim)),proj=r2(br/Math.max(df,1)*dim),falta=r2(Math.max(0,M-br)),rest=Math.max(0,Math.round((dim-df)*10)/10),porDia=r2(rest>=1?falta/rest:falta),pct=r2(br/M*100),cobPct=C.tot+gx>0?r2(lc/(C.tot+gx)*100):0;return{M,C,br,lc,impMes,rate,cob,gx,livreMes,res,dim,d,df,rho,eqBr,faltaEq,esp,dif,dias,proj,falta,rest,porDia,pct,cobPct,n:en.length}}
@@ -2310,7 +2312,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=156;
+const VERSAO=157;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
