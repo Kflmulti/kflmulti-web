@@ -1405,7 +1405,7 @@ async function esAuto(){if(ESRUN||ESJ||INST.pas||document.hidden||!C.length||!['
  const J=[];esL().forEach(x=>{if(x.st!=='base'||x.auto||A[x.id]||!(x.ts>lim)||!(+x.v>0))return;const i=C.findIndex(c=>nmEq(c.cliente,x.cli));if(i<0)return;const c=C[i],v=+x.v;let tipo='',pl='',reat=false;
   if(pend(c)){if(Math.abs(num(c.pg)-v)<.01)tipo='baixa'}                                   /* v147: o valor bate com a dívida = baixa (qualquer vencimento) */
   else if(!(num(c.pg)>0)&&ES_GL[Math.round(v)]&&/GOLD/i.test(c.plano||'')&&!/MEGA|PLUS/i.test(c.plano||'')){const f=pd(c.fim);
-   if(f&&f<=h){tipo='ren';pl=ES_GL[Math.round(v)][0];reat=f<h}}                          /* termina hoje = renovação; já terminou = reativação; amanhã ou depois = nada (segundo plano) */
+   if(f&&f<=h){tipo='ren';pl=ES_GL[Math.round(v)][0];reat=f<h||!ok(c)}}                          /* v159: ativo ≠ OK também é reativação (caso 031111); termina hoje = renovação; já terminou = reativação; amanhã ou depois = nada (segundo plano) */
   if(tipo)J.push({x,i,c,tipo,pl,reat,v})});
  if(!J.length){ESTRY=0;return}
  ESRUN=1;try{try{await sq}catch(e){}/* v155: espera o salvamento em andamento terminar antes de conferir a versão */
@@ -2318,7 +2318,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=158;
+const VERSAO=159;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
