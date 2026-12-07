@@ -328,6 +328,8 @@ function oper(){const v=vence().length,P=S.pausados.length,ent=r2(((S.hist||{})[
  <div class="card st" style="margin:18px 0"><span style="font-size:22px">ENTRADA HOJE</span><strong style="color:#00C853;font-size:40px">${brl(ent)}</strong></div>
  ${btn('GESTÃO FINANCEIRA','#2E7D32','fin()')}${btn('🏢 RELATÓRIO DA EMPRESA (VOZ)','#6A1B9A','vozEmpresa()')}${btn('RELATÓRIO COMPLETO','#1976D2','relDia()')}${btn('🌙 FECHAR O DIA','#2E7D32','fechaDia()')}${S.relUlt&&S.relUlt.t?btn('📄 REENVIAR ÚLTIMO RELATÓRIO ('+S.relUlt.ref.slice(8)+'/'+S.relUlt.ref.slice(5,7)+')','#455A64','relUlt()'):''}${btn('🧾 NOTAS FISCAIS','#B45309','nfs()')}${btn('VOLTAR','#9E9E9E',"tela('v1');lista()")}`;tela('v2')}
 const cpId=async i=>{const t=String((C[i]||{}).cliente||'').trim();if(!t)return;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}toast(ok?'Copiado: '+t:'Não consegui copiar')};
+/* v160 (dono 07/12, Reforma 082210): renovação ANTECIPADA — cliente ativo com o fim depois de hoje: o início é o dia do fim (não perde nenhum dia) */
+const iniRen=c=>{const f=pd(c&&c.fim),h=hoje();return f&&f>h&&/^OK/i.test(String((c&&c.ativo)||'').trim())?f:h};
 function ficha(i){const c=C[i],p=pend(c),dv=(p&&pd(c.datapg))||new Date(Date.now()+864e5);
  $('#v3').innerHTML=`<h2 style="margin-top:0;cursor:pointer" onclick="cpId(${i})">${esc(c.cliente.toUpperCase())} <span style="font-size:16px">📋</span></h2><div class="card" style="padding:12px">
  <p class="ln">Plano Atual: ${esc(c.plano)}</p><p class="ln">Ativação: ${esc(c.inicio)}</p><p class="ln">Vencimento: ${esc(c.fim)}</p><p class="ln">Ativo: ${esc(c.ativo)}</p><p class="ln">Situação: ${esc(c.situacao)}</p><p class="ln">Celular: ${esc(tel(c.cel))}</p><p class="ln" style="color:#006400;font-weight:600">Comercial: ${esc(tel(c.celcon))}</p><p class="ln" style="color:#00008b">Renovações: ${S.cont[c.cliente]||0}</p>${pfLn(c,i)}</div>
@@ -336,7 +338,7 @@ function ficha(i){const c=C[i],p=pend(c),dv=(p&&pd(c.datapg))||new Date(Date.now
  <div class="lb" style="margin-top:8px">Desconto nesta renovação (R$) — opcional</div><input class="in" id="ds" inputmode="decimal" placeholder="0,00">
  ${indBox(c)}
  <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="pe" ${p?'checked':''} style="width:24px;height:24px" onchange="$('#dvw').hidden=!this.checked"> Pagamento Pendente?</label>
- <div class="lb">Data de Início:</div><input class="in" type="date" id="di" value="${iso(new Date())}">
+ <div class="lb">Data de Início:</div><input class="in" type="date" id="di" value="${iso(iniRen(c))}">
  <div id="dvw" ${p?'':'hidden'}><div class="lb">Data de Vencimento (pagamento):</div><input class="in" type="date" id="dv" value="${iso(dv)}"></div>
  ${btn('CONFIRMAR RENOVAÇÃO','#008000',`renovar(${i})`)}
  <div style="display:flex;gap:10px"><button class="bg" style="background:#25D366" onclick="wa(${i},'cel')">WHATS PESSOAL</button><button class="bg" style="background:#128C7E" onclick="wa(${i},'celcon')">WHATS COMERCIAL</button></div>
@@ -2318,7 +2320,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=159;
+const VERSAO=160;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -2857,7 +2859,7 @@ function acRenovar(t,c,rt,ex){const VB=rt?'Reativar':'Renovar',vb=rt?'reativar':
  const v=r2(valor(pl)-ds);
  const raw0=(RAWA&&RAWA[0])||'',mk=raw0.search(/\b(colocar|coloca|pedir|pede|adicionar|adiciona|botar|bota)\b/i),head=mk>=0?raw0.slice(0,mk):raw0,tail=mk>=0?raw0.slice(mk):(raw0.indexOf('.')>=0?raw0.slice(raw0.indexOf('.')+1):'');
  const am=head.match(/R\$\s*(\d+(?:[.,]\d{1,2})?)/i)||head.match(/(\d+(?:[.,]\d{1,2})?)\s*reais/i),amt=am?num(am[1]):null,dif=!pe&&amt!=null&&Math.abs(amt-v)>0.01,gde=ds>0&&ds>=0.4*valor(pl);
- const exec=async()=>{const i=ix(c);ficha(i);$('#pl').value=pl;$('#ds').value=ds?String(ds).replace('.',','):'';$('#pe').checked=pe;$('#dvw').hidden=!pe;const d0=new Date();d0.setDate(d0.getDate()+ini);$('#di').value=iso(d0);if(pe)$('#dv').value=iso(dv);
+ const exec=async()=>{const i=ix(c);ficha(i);$('#pl').value=pl;$('#ds').value=ds?String(ds).replace('.',','):'';$('#pe').checked=pe;$('#dvw').hidden=!pe;const d0=ini?new Date():iniRen(c);d0.setDate(d0.getDate()+ini);$('#di').value=iso(d0);if(pe)$('#dv').value=iso(dv);
   window.__pmAuto=pe?1:0;try{return await withAlert(()=>renovar(i))}finally{window.__pmAuto=0}};
  const spkTxt=`${VB} ${falaFim(c)}, ${pl.split(' - ')[0]}, ${brl(v)}${ds?', desconto de '+brl(ds):''}${ini?', início '+(ini==-2?'anteontem':'ontem'):''}${pe?', pendente para '+dd(dv):', pago hoje'}. Confirma?`;
  if(dif||gde){ask(`${dif?`Você falou ${brl(amt)}, mas o plano ${pl.split(' - ')[0]} custa ${brl(v)}. `:`Desconto grande de ${brl(ds)}. `}${VB} ${c.cliente.trim()} no ${pl.split(' - ')[0]} por ${brl(v)}${pe?`, pendente para ${dd(dv)}`:', pago hoje'}. Confirma?`,async()=>{const m=await renovaDireto(c,exec,tail,rt);return m},(dif?`Você falou ${brl(amt)}, mas o plano custa ${brl(v)}. `:'Desconto grande. ')+spkTxt);return}
