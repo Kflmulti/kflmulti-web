@@ -1384,7 +1384,7 @@ function esJanAv(){const L=esL().slice().sort((a,b)=>b.ts-a.ts),P=L.filter(esPre
 function esJanAvFecha(){const el=document.getElementById('esav');if(el)el.style.display='none'}
 const esConcluir=run(async()=>{const ids=esL().map(x=>x.id);if(!ids.length)return esJanAvFecha();try{TF=await tfx('esp_av_ok_todos',{ids});pgSet(TF)}catch(e){return alert('Não consegui: '+e.message)}esJanAvFecha();ESN.k='';try{bellUp()}catch(e){}if(cur==='v6'&&$('#ntroot'))nt()});
 /* v148: atualização em tempo real — a cada 20 s, com o app aberto, pergunta ao servidor se o espectador fez algo novo (consulta leve) */
-function esFaixa(n){let f=document.getElementById('esfx');if(!n){if(f)f.style.display='none';return}
+function esFaixa(n){let f=document.getElementById('esfx');if(f)f.style.display='none';return;/* v165 (dono 08/12): sem a faixa roxa no topo — as novidades ficam só no sininho */
  if(!f){f=document.createElement('div');f.id='esfx';f.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:99970;background:#6A1B9A;color:#fff;border-radius:12px;padding:12px 14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;cursor:pointer';f.onclick=()=>esJanAv();document.body.appendChild(f)}
  f.innerHTML='<span style="flex:1">🤖 '+n+' novidade'+(n>1?'s':'')+' do espectador</span><span style="background:#fff;color:#6A1B9A;border-radius:8px;padding:6px 10px">VER</span>';f.style.display='flex'}
 const ESN={k:null};
@@ -2328,7 +2328,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=164;
+const VERSAO=165;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
