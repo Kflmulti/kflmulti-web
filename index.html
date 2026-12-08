@@ -1288,7 +1288,13 @@ const pgL=()=>PG||(S&&S.pg&&S.pg.cache)||[];
 const pgFone=t=>{t=String(t||'').replace(/\D/g,'');return t.length==11?'('+t.slice(0,2)+') '+t.slice(2,7)+'-'+t.slice(7):t};
 const pgNome=r=>(r.nome?r.nome+' ':'Cliente ')+pgFone(r.tel),pg8=t=>String(t||'').replace(/\D/g,'').slice(-8);
 const PGST={and:'Em andamento',aguard:'Aguardando cliente',espera:'Em espera',conc:'Concluído',desist:'Desistência',exp:'Expirado'},PGC={and:'#1565C0',aguard:'#F57C00',espera:'#6D4C41',conc:'#2E7D32',desist:'#C62828',exp:'#607D8B'};
-function pgSet(j){if(!j||!Array.isArray(j.pg))return;PG=j.pg;try{pgSync()}catch(e){}}
+function pgSet(j){if(!j||!Array.isArray(j.pg))return;PG=j.pg;try{pgSync()}catch(e){}try{pgCanc(j.pgc||[])}catch(e){}}
+/* v164 (dono 08/12, IPTV 032370): pagamento cancelado no servidor ('Pausar criativo' na conversa) → tira o crédito de R$ 50 do caixa do dia e do saldo */
+function entTira(x){if(x.ts>(S.manTs||0))S.saldoEA=r2(Math.max(0,(S.saldoEA||0)-x.v));const h=(S.hist||{})[mkI(x.dt)];if(h){h.cx=r2(Math.max(0,(h.cx||0)-x.v));if(x.lc!=null)aplicaL(h,{lc:x.lc,cu:x.cu||0,imp:x.imp||0},-1)}else if(x.lc!=null)S.custo=r2((S.custo||0)-(x.cu||0));const i=S.ent.indexOf(x);if(i>=0)S.ent.splice(i,1)}
+function pgCanc(ids){if(!S||!S.mes)return;const g=pgS();g.cnc=g.cnc||{};let ch=0;
+ ids.forEach(id=>{if(g.cnc[id])return;g.cnc[id]=Date.now();ch=1;(S.ent||[]).filter(x=>x.pid===id&&x.pg&&!x.dev).forEach(entTira)});
+ if(!S.fix164){S.fix164=1;ch=1;(S.ent||[]).filter(x=>x.pg&&!x.dev&&/032370/.test(x.cli||'')).forEach(entTira)}   /* o caso de 08/12, cancelado antes desta versão */
+ if(ch)save()}
 function pgSync(){if(!S||!S.mes||!PG)return;const g=pgS();let ch=0;
  PG.forEach(r=>{
   if(!g.lan[r.id]){g.lan[r.id]=Date.now();ch=1;
@@ -2322,7 +2328,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=163;
+const VERSAO=164;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
