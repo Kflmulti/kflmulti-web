@@ -909,7 +909,8 @@ const nfEmit=run(async i=>{const x=NFP.linhas[i],s=nfSit(x),HM=NFP.modo=='homolo
  if(r.ok)alert((HM?'NOTA DE TESTE emitida (não vale)':'NOTA EMITIDA')+'\n\nNFS-e nº '+(r.em.numero||'?')+'\nCliente: '+x.cliente+'\n'+(r.em.gravada?'Número gravado na coluna E da planilha.':HM?'Nada foi gravado na planilha (teste).':'')+(r.em.aviso?'\n\n⚠ '+r.em.aviso:''));else alert(r.em&&r.em.erro?r.em.erro:'Não foi emitida.');await nfLoad();nfv()});
 
 /* ---------- fila: emite uma nota atrás da outra, sozinho ---------- */
-const NFMAX=500;let NFQ=null;const nfFal=m=>{if(NFQ&&!NFQ.mudo&&window.vozFala)window.vozFala(m)};
+const NFMAX=500;let NFQ=null;const nfFal=m=>{if(NFQ&&!NFQ.mudo&&window.vozFala)window.vozFala(m,1.15)};   /* v163 (dono 07/12): fila 15% mais rápida e frases curtas */
+const nfCl=c=>String(c||'').trim(),nfProb=(c,m)=>nfCl(c)+': '+(/\bCEP\b/i.test(m||'')?'verificar o CEP correto.':'com problema, veja na tela.');
 const nfK=x=>x.linha+'|'+x.data+'|'+x.cliente,nfV=x=>{const n=parseFloat(String(x.valor).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.'));return isNaN(n)?0:n};
 function nfFila(){if(NFQ&&NFQ.on){nfFilaDraw();tela('v6');return}const HM=NFP.modo=='homologacao',L=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')),G={pronta:[],lib:[],espera:[],bloq:[]},inc=NFP.linhas.filter(x=>!nfF(x)&&x.em&&x.em.status=='incerto');L.forEach(x=>G[nfSit(x).k].push(x));
  const lst=(t,a,cor)=>a.length?`<div class="card" style="border-left:6px solid ${cor};margin:8px 0"><b>${t} (${a.length})</b>${a.map(x=>`<div style="font-size:14px;color:#444">• ${esc(x.cliente)} — ${esc(x.valor)}${nfV(x)>NFMAX?' <b style="color:#C62828">⚠ valor alto</b>':''} <small style="color:#888">${esc(x.data.slice(0,5))}</small></div>`).join('')}</div>`:'';
@@ -945,23 +946,23 @@ const nfFilaGo=(f=>async()=>{try{await f()}catch(e){if(e.message!='login')alert(
   if(x.em&&x.em.status=='incerto'){q.pul.push({c:it.cliente,m:'resultado incerto — use CONSULTAR'});nfFal(`Nota ${i+1}, ${it.cliente.replace(/\d{4,}/,'')}, pulada: resultado incerto.`);continue}
   const s=nfSit(x);if(!['pronta','lib'].includes(s.k)){q.pul.push({c:it.cliente,m:'mudou de situação (dados ou documento)'});continue}
   const v=nfV(x);if(v>NFMAX||v<=0){nfFal(`Atenção. Valor fora do comum: ${x.cliente.replace(/\d{4,}/,'')}, ${x.valor}. Responda na tela.`);const okv=await new Promise(r=>setTimeout(()=>r(confirm('⚠ VALOR FORA DO COMUM\n\n'+x.cliente+'\n'+x.valor+' (pagamento '+x.data+')\n\nEmitir esta nota mesmo assim?')),50));if(!okv){q.pul.push({c:x.cliente,m:'valor '+x.valor+' — você escolheu não emitir'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}, pulada por sua escolha.`);continue}}
-  const semid=s.k=='lib';let r;nfFal(`Emitindo a nota ${i+1} de ${itens.length}, ${x.cliente.replace(/\d{4,}/,'')}.`);fz('aguardando o portal para a nota '+(i+1));
+  const semid=s.k=='lib';let r;nfFal(`Emitindo ${nfCl(x.cliente)}.`);fz('aguardando o portal para a nota '+(i+1));
   try{r=await nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid}})}
-  catch(e){if(e.message=='login')throw e;if(e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: ${e.message}. Sigo para a próxima.`);continue}/* v162 (dono 07/12): o servidor respondeu com erro (ex.: CEP) — mostra o erro verdadeiro e a fila segue */
+  catch(e){if(e.message=='login')throw e;if(e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(nfProb(x.cliente,e.message));continue}/* v162 (dono 07/12): o servidor respondeu com erro (ex.: CEP) — mostra o erro verdadeiro e a fila segue */
    /* v158 (dono 06/12): a conexão caiu — espera e CONSULTA antes de tentar de novo (nunca duplica) */
    try{const c=await nfTenta(q,'conferindo a nota '+(i+1)+' depois da queda',()=>nfx('consultar',{item:{linha:x.linha,data:x.data,cliente:x.cliente}}));
     if(c&&c.em&&c.em.status=='ok')r={ok:1,em:c.em};else r=await nfTenta(q,'emitindo de novo a nota '+(i+1),()=>nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid}}))}
-   catch(e2){if(e2&&e2.srv){q.err.push({c:x.cliente,m:e2.message});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: ${e2.message}. Sigo para a próxima.`);continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor depois de 4 tentativas ('+(e2&&e2.message||e2)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}
+   catch(e2){if(e2&&e2.srv){q.err.push({c:x.cliente,m:e2.message});nfFal(nfProb(x.cliente,e2.message));continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor depois de 4 tentativas ('+(e2&&e2.message||e2)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}
   if(r&&r.confirmar){const cf=r.confirmar,cepEsc=(cf.opcoes&&cf.opcoes.length?cf.opcoes[0].cep:cf.cep)||'';
    if(cepEsc){fz('corrigindo o CEP da nota '+(i+1));
     try{r=await nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid,cepOk:cepEsc}})}
-    catch(e){if(e&&e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: ${e.message}. Sigo para a próxima.`);continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor ('+(e&&e.message||e)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}}
+    catch(e){if(e&&e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(nfProb(x.cliente,e.message));continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor ('+(e&&e.message||e)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}}
   if(r&&r.ok){seg=0;const av0=(r.em&&r.em.aviso)||'',mc=av0.match(/O CEP \d[\s\S]*$/),cepT=mc?mc[0].trim():'',outro=(mc?av0.slice(0,mc.index):av0).trim(),nm=x.cliente.replace(/\d{4,}/,'').trim(),nn=(r.em&&r.em.numero)||'?';
    q.ok.push({c:x.cliente,n:nn,v,av:outro,cep:cepT});
    const cepF=!cepT?'':/Não consegui corrigir/.test(cepT)?' O CEP continha um erro, mas não consegui corrigir o cadastro. Corrija à mão.':/teste/.test(cepT)?' O CEP continha um erro; em teste, o cadastro não foi alterado.':' O CEP continha um erro, mas já corrigi.';
-   nfFal(`${nm}, nota emitida, número ${nn}.${cepF}${outro?' Atenção: '+outro.replace(/\.+$/,'')+'.':''}`)}
+   nfFal(`Nota emitida.${/Não consegui corrigir/.test(cepT)?' Verificar o CEP correto.':''}${outro?' Atenção: '+outro.replace(/\.+$/,'')+'.':''}`)}
   else if(r&&r.confirmar){q.pul.push({c:x.cliente,m:'CEP precisa da sua escolha — emita esta pelo botão da nota'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}, pulada: o CEP precisa da sua escolha.`)}
-  else{seg++;q.err.push({c:x.cliente,m:(r&&r.em&&r.em.erro)||(r&&r.erro)||'não foi emitida'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}, com problema: ${q.err[q.err.length-1].m}.`);if(seg>=3){q.err.push({c:'—',m:'3 erros seguidos: a fila parou para você verificar.'});break}}
+  else{seg++;q.err.push({c:x.cliente,m:(r&&r.em&&r.em.erro)||(r&&r.erro)||'não foi emitida'});nfFal(nfProb(x.cliente,q.err[q.err.length-1].m));if(seg>=3){q.err.push({c:'—',m:'3 erros seguidos: a fila parou para você verificar.'});break}}
   nfFilaDraw()}
  if(q.stop)q.pul.push({c:'—',m:'você parou a fila; as demais continuam na lista'});
  fz('atualizando a lista de notas');try{await nfLoad()}catch(e){}q.on=false;try{wl&&wl.release()}catch(e){}nfBanner();nfFilaDraw();nfFilaResumo(1);if(q.voz&&window.vozPergunta)window.vozPergunta();toast(q.ok.length+' nota(s) emitida(s)'+(q.err.length?' · '+q.err.length+' com problema':''))});
@@ -2321,7 +2322,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=162;
+const VERSAO=163;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -2963,7 +2964,7 @@ async function empresaRel(){
  for(const [scr,txt] of steps){if(TOUR!==my||ans!==A)return;try{await scr()}catch(e){}if(TOUR!==my||ans!==A)return;let m='';try{m=await txt()}catch(e){m='Não consegui ler esta parte.'}if(TOUR!==my||ans!==A)return;await sayT(m)}
  if(TOUR!==my||ans!==A)return;ans=null;btns=[];TOUR++;try{oper()}catch(e){}say('Esse foi o relatório da empresa.')}
 window.vozEmpresa=()=>{if(!SR&&!TTS){toast&&toast('Este aparelho não fala');return}empresaRel()};
-window.vozFala=m=>{try{if(!TTS||typeof SpeechSynthesisUtterance=='undefined')return;const u=new SpeechSynthesisUtterance(fix(m));u.lang='pt-BR';u.rate=rtLen(u.text);const v=(TTS.getVoices()||[]).find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;TTS.speak(u)}catch(e){}};
+window.vozFala=(m,mx)=>{try{if(!TTS||typeof SpeechSynthesisUtterance=='undefined')return;const u=new SpeechSynthesisUtterance(fix(m));u.lang='pt-BR';u.rate=Math.min(2.8,rtLen(u.text)*(mx||1));const v=(TTS.getVoices()||[]).find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;TTS.speak(u)}catch(e){}};
 window.vozCala=()=>{try{TTS&&TTS.cancel()}catch(e){}};
 window.vozPergunta=()=>{if(!SR)return;let n=0;const iv=setInterval(()=>{n++;let fala=false;try{fala=TTS&&(TTS.speaking||TTS.pending)}catch(e){}if(!fala||n>150){clearInterval(iv);if(st=='idle'||st=='falando'||true)say(pick(MAIS),()=>listen(1))}},400)};
 window.vozEncerra=()=>{sess=false;clearTimeout(TM);try{rec&&rec.abort()}catch(e){}B.classList.remove('on')};
