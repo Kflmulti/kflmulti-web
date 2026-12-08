@@ -1388,7 +1388,7 @@ function esFaixa(n){let f=document.getElementById('esfx');if(f)f.style.display='
  if(!f){f=document.createElement('div');f.id='esfx';f.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:99970;background:#6A1B9A;color:#fff;border-radius:12px;padding:12px 14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;cursor:pointer';f.onclick=()=>esJanAv();document.body.appendChild(f)}
  f.innerHTML='<span style="flex:1">🤖 '+n+' novidade'+(n>1?'s':'')+' do espectador</span><span style="background:#fff;color:#6A1B9A;border-radius:8px;padding:6px 10px">VER</span>';f.style.display='flex'}
 const ESN={k:null};
-setInterval(async()=>{try{if(cur==='login'||document.hidden||ESRUN||ESJ)return;const j=await tfx('esp_novos');const k=j.n+'|'+j.ult;
+setInterval(async()=>{try{if(cur==='login'||document.hidden||ESRUN||ESJ)return;const j=await tfx('esp_novos');if(TF&&j.vivo){TF.evivo=TF.evivo||{};TF.evivo.ts=j.vivo;try{esVivoUp()}catch(e){}}/* v167: sinal do espectador a cada 20 s */const k=j.n+'|'+j.ult;
  if(ESN.k===null){ESN.k=k;return}if(k===ESN.k)return;const mais=ESN.k===''||j.ult>(+String(ESN.k).split('|')[1]||0);ESN.k=k;
  await tfLoad();try{bellUp()}catch(e){}
  if(cur==='v6'&&$('#ntroot')){nt();esFaixa(0)}else if(mais&&j.n>0)esFaixa(j.n)}catch(e){}},20000);
@@ -1443,7 +1443,7 @@ const vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo=
 /* v146: o espectador manda sinal de vida; se parar, faixa no topo do app */
 function esVivoUp(){try{let el=document.getElementById('esviv');const v=TF&&TF.evivo;if(!v||!v.ts||cur==='login'){if(el)el.hidden=true;return}
  const ag=Date.now()/1000-v.ts,hm=new Date(v.ts*1000).toLocaleTimeString('pt-BR').slice(0,5),dd=new Date(v.ts*1000).toLocaleDateString('pt-BR').slice(0,5);let t='',cor='#C62828';
- if(ag>600)t='🤖 Atendente parado: sem sinal do computador desde '+(new Date(v.ts*1000).toDateString()===new Date().toDateString()?hm:dd+' '+hm);
+ if(ag>300)t='🤖 Atendente parado: sem sinal do computador desde '+(new Date(v.ts*1000).toDateString()===new Date().toDateString()?hm:dd+' '+hm);
  else if(v.st==='sem_whatsapp')t='🤖 Atendente: o WhatsApp Web não está aberto no Chrome do computador';
  else if(v.st==='erro')t='🤖 Atendente com erro: '+(v.tx||'veja o log no computador');
  else if(v.st==='esperando'&&v.desde&&Date.now()/1000-v.desde>600){t='🤖 Atendente esperando: alguém está usando o computador desde '+new Date(v.desde*1000).toLocaleTimeString('pt-BR').slice(0,5);cor='#E65100'}
@@ -2328,7 +2328,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=166;
+const VERSAO=167;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
