@@ -865,7 +865,7 @@ function nfCount(){const L=(NFP&&NFP.linhas)||[],r=L.filter(x=>!nfF(x));NFC={n:r
 function nfBanner(){const e=$('#nb');if(!e)return;const{n,ant}=NFC,d=diasFimMes();let t='',c='';
  if(ant>0){t='⚠ '+ant+' nota(s) de meses anteriores ainda sem número';c='r'}
  else if(n>0&&d<=3){c=(d==0&&new Date().getHours()>=20)?'r':'';t=d==0?'🧾 '+n+' nota(s) sem emitir — prazo HOJE até 22h':'🧾 '+n+' nota(s) a emitir — o mês fecha em '+d+' dia(s); prazo: último dia, 22h'}
- let fx=nfs;if(!t){const nn=ntCnt();if(nn){t='🔔 '+nn+' mensagem(ns) para enviar — toque para abrir a Central';fx=nt}}if(!t){const ap=amrPend();if(ap.length){t='📑 AMR de '+amrNome(amrMes(ap[0]))+' pronta — toque para gerar';fx=()=>amr(ap[0])}else{const x=e50l().length;if(x){t='⏰ '+x+' entrada(s) de R$ 50 vencida(s) — lançar NF';fx=e50v}}}e.onclick=fx;e.hidden=!t;e.textContent=t;e.className=c}
+ let fx=nfs;/* v166 (dono 08/12): sem a faixa '🔔 mensagens para enviar' — elas ficam só no sininho */if(!t){const ap=amrPend();if(ap.length){t='📑 AMR de '+amrNome(amrMes(ap[0]))+' pronta — toque para gerar';fx=()=>amr(ap[0])}else{const x=e50l().length;if(x){t='⏰ '+x+' entrada(s) de R$ 50 vencida(s) — lançar NF';fx=e50v}}}e.onclick=fx;e.hidden=!t;e.textContent=t;e.className=c}
 async function nfLoad(){const j=await nfx('pend');NFP=j;nfT=Date.now();nfCount();return j}
 function nfBg(){if(!NFP||Date.now()-nfT>12e5)nfLoad().catch(()=>{})}
 setInterval(()=>{if(cur!=='login')nfBg();nfBanner()},6e4);
@@ -2328,7 +2328,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=165;
+const VERSAO=166;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
