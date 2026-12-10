@@ -1416,13 +1416,28 @@ const ES_GL={150:['Plano GOLD - R$ 150,00','Gold'],300:['Combo GOLD SMART - R$ 3
 function esConfTx(tipo,c,reat,v){const H='🔔 *Mensagem automática do sistema KFLMULTI*\n\n',vv=brl(v||(tipo==='baixa'?100:150)),nm=(ES_GL[Math.round(v||150)]||ES_GL[150])[1];
  if(tipo==='baixa')return H+'Recebemos seu pagamento de '+vv+' ✅\nBaixa efetuada. Seu anúncio segue normalmente até '+dm5(c.fim)+'. Obrigado!';
  return H+'Recebemos seu pagamento de '+vv+' ✅\n'+(reat?'Seu plano '+nm+' foi reativado: de '+dm5(c.inicio)+' até '+dm5(c.fim)+'. Nossa equipe já está religando seu anúncio, é só aguardar.':'Seu plano '+nm+' foi renovado: de '+dm5(c.inicio)+' até '+dm5(c.fim)+'. Obrigado pela confiança!')}
-async function esAuto(){if(ESRUN||ESJ||INST.pas||document.hidden||!C.length||!['v1','v4','v6'].includes(cur))return;if(!INST.ok){esRetry();return}const lim=Date.now()/1000-2*86400,A=S.esA||{},h=hoje();
- const J=[];esL().forEach(x=>{if(x.st!=='base'||x.auto||A[x.id]||!(x.ts>lim)||!(+x.v>0))return;const i=C.findIndex(c=>nmEq(c.cliente,x.cli));if(i<0)return;const c=C[i],v=+x.v;let tipo='',pl='',reat=false;
+/* v178bn (dono 10/12): o 2º anúncio do cliente tem o mesmo nome e o código muda só no 1º número (074662 → 174662) */
+const ESESC={};let ESESCJ=0;
+const cbase_=n=>String(n||'').replace(/\s*\d{4,6}\s*$/,'').trim().toLowerCase();
+function esIrmaos(nm){const k=cd6(nm);if(k.length!==6)return[];const b=cbase_(nm),f5=k.slice(-5);return C.map((c,i)=>({c,i})).filter(o=>{const k2=cd6(o.c.cliente);return k2.length===6&&k2.slice(-5)===f5&&cbase_(o.c.cliente)===b})}
+function esEscolhe(p){if(ESESCJ)return;ESESCJ=1;const {x,ir}=p;let el=document.getElementById('esesc');if(!el){el=document.createElement('div');el.id='esesc';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99991;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+ el.hidden=false;el.style.display='flex';
+ el.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;max-height:88vh;overflow:auto"><h3 style="margin:0 0 4px">💳 Qual anúncio renovar?</h3><div style="color:#555;font-size:14px;margin-bottom:10px">Comprovante de <b>'+brl(+x.v)+'</b> de <b>'+esc(String(x.cli||'').trim())+'</b>. Este cliente tem '+ir.length+' anúncios: toque no certo.</div>'+
+  ir.map((o,k)=>`<div onclick="esEscOk(${k})" style="border:2px solid #1565C0;border-radius:10px;padding:10px;margin:10px 0;cursor:pointer"><b>${esc(o.c.cliente.trim())}</b><div style="font-size:13px;color:#555">${esc(o.c.plano||'')}<br>${esc(o.c.inicio||'?')} até ${esc(o.c.fim||'?')} · ${ok(o.c)?'<span style="color:#2E7D32">ativo</span>':'<span style="color:#C62828">não ativo</span>'}</div><div id="esesci${k}" style="color:#777;font-size:13px;margin-top:6px">Carregando o criativo…</div></div>`).join('')+
+  '<button class="bt" style="width:100%;height:46px;margin-top:6px;background:#777" onclick="esEscOk(-1)">AGORA NÃO</button></div>';
+ window.__esesc=p;
+ ir.forEach(async(o,k)=>{let h_='Sem criativo salvo no aplicativo.';try{const j=await tfx('cri_list',{cli:o.c.cliente.trim()}),U=(j.img||[])[0];if(U)h_=`<img src="${esc(criUrl(o.c.cliente.trim(),U.f))}" style="display:block;max-width:100%;max-height:260px;border-radius:8px">`}catch(e){h_='Não consegui carregar o criativo.'}const d=document.getElementById('esesci'+k);if(d)d.innerHTML=h_})}
+function esEscOk(k){const p=window.__esesc,el=document.getElementById('esesc');if(el){el.hidden=true;el.style.display='none'}ESESCJ=0;window.__esesc=null;if(!p)return;
+ ESESC[p.x.id]=k>=0?p.ir[k].c.cliente.trim():'__nao';if(k>=0)setTimeout(()=>{try{esAuto()}catch(e){}},300)}
+async function esAuto(){if(ESRUN||ESJ||ESESCJ||INST.pas||document.hidden||!C.length||!['v1','v4','v6'].includes(cur))return;if(!INST.ok){esRetry();return}const lim=Date.now()/1000-2*86400,A=S.esA||{},h=hoje();
+ const J=[],PG=[];esL().forEach(x=>{if(x.st!=='base'||x.auto||A[x.id]||!(x.ts>lim)||!(+x.v>0))return;let i=C.findIndex(c=>nmEq(c.cliente,x.cli));if(i<0)return;
+  const ir_=esIrmaos(C[i].cliente),e_=ESESC[x.id];if(ir_.length>1){if(e_==='__nao')return;if(!e_){PG.push({x,ir:ir_});return}const i2=C.findIndex(c=>nmEq(c.cliente,e_));if(i2<0)return;i=i2}   /* v178bn (dono 10/12): cliente com 2+ anúncios (mesmo nome, código muda só o 1º número) → o dono escolhe qual renovar */
+  const c=C[i],v=+x.v;let tipo='',pl='',reat=false;
   if(pend(c)){if(Math.abs(num(c.pg)-v)<.01)tipo='baixa'}                                   /* v147: o valor bate com a dívida = baixa (qualquer vencimento) */
   else if(!(num(c.pg)>0)&&ES_GL[Math.round(v)]&&/GOLD/i.test(c.plano||'')&&!/MEGA|PLUS/i.test(c.plano||'')){const f=pd(c.fim);
    if(f){tipo='ren';pl=ES_GL[Math.round(v)][0];reat=f<h||!ok(c)}}                          /* v159: ativo ≠ OK também é reativação (caso 031111); termina hoje = renovação; já terminou = reativação. v161 (dono 07/12, Reforma 082210): termina amanhã ou depois = RENOVAÇÃO ANTECIPADA (início no dia do fim) */
-  if(tipo)J.push({x,i,c,tipo,pl,reat,v})});
- if(!J.length){ESTRY=0;return}
+  if(tipo)J.push({x,i,c,tipo,pl,reat,v});else if(e_&&ir_.length>1){ESESC[x.id]='__nao';toast('⚠ '+c.cliente.trim()+': não dá para renovar/baixar automático neste anúncio. Confira pela ficha.')}});
+ if(!J.length){ESTRY=0;if(PG.length)esEscolhe(PG[0]);return}
  ESRUN=1;try{try{await sq}catch(e){}/* v155: espera o salvamento em andamento terminar antes de conferir a versão */
   if(dirty){ESRUN=0;esRetry();return}
   const rv_=await est('rev');if(rv_.rev!=null&&+rv_.rev!==REV){ESRUN=0;if(!dirty){toast('🔄 Atualizando antes da ação automática…');if(cur==='v1')await refrescar();else{location.reload();return}}esRetry();return}}catch(e){ESRUN=0;esRetry();return}
