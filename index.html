@@ -309,15 +309,18 @@ function abrJan(fim,res){if(!ABR.on)return;let el=document.getElementById('abrja
   ABR.P.map(p=>'<div style="padding:8px 0;border-top:1px solid #eee;color:'+(p.st==='err'?'#C62828':p.st==='ok'?'#2E7D32':'#555')+'"><b>'+(p.st==='run'?'⏳':p.st==='ok'?'✔':'⚠')+' '+esc(p.t)+'</b> <span style="font-size:12px;color:#888">'+sg(p)+'</span>'+(p.det?'<div style="font-size:13px;color:#555">'+esc(p.det)+'</div>':'')+'</div>').join('')+
   (F?ABR.res||'':'')+((F||ABR.skip)?'<button class="bt" style="width:100%;height:50px;margin-top:12px;background:'+(F?'#2E7D32':'#9aa3ad')+'" onclick="abrFecha()">'+(F?'✔ ENTRAR':'ENTRAR ASSIM MESMO')+'</button>':'')+'</div>'}
 function abrFecha(){ABR.on=0;const el=document.getElementById('abrjan');if(el)el.style.display='none'}
+function abrFx(on){let el=document.getElementById('abrfx');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='abrfx';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99984;background:#323232;color:#fff;padding:8px 16px;border-radius:18px;font-size:14px;pointer-events:none';el.textContent='⏳ conferindo comprovantes…';document.body.appendChild(el)}}
 const esCand=()=>{const lim=Date.now()/1000-2*86400,A=S.esA||{};return esL().filter(x=>x.st==='base'&&!x.auto&&!A[x.id]&&x.ts>lim&&+x.v>0)};
 async function abrSeq(){ABR.P=[];ABR.t0=Date.now();ABR.on=0;ABR.skip=0;ABR.fimJ=0;ABR.res='';let tk=0;
  try{const reg=(k,t)=>ABR.P.push({k,t,st:'run',s0:Date.now(),s1:0,det:''});
   reg('pl','Atualizando a lista de clientes da planilha');reg('es','Buscando os comprovantes do espectador');
   const pP=refrescar(true).then(()=>abrF('pl',C.length?'ok':'err',C.length+' clientes')).catch(e=>abrF('pl','err',String(e&&e.message||e)));
-  const pE=tfLoad().then(j=>abrF('es',j?'ok':'err',j?'':'sem resposta do servidor')).catch(()=>abrF('es','err','sem resposta do servidor'));
-  await Promise.all([pP,pE]);try{bellUp()}catch(e){}
-  const cand=esCand();if(!cand.length||!C.length)return;
-  ABR.on=1;abrF('es','ok',cand.length+' comprovante'+(cand.length>1?'s':'')+' para baixa/renovação: '+cand.map(x=>String(x.cli||'').trim()).join(', '));
+  abrFx(1);let jE=null;try{jE=await tfx('esp_pend');if(!TF)window.ESPEND=jE.eav||[]}catch(e){jE=null}   /* v178bq: consulta leve (1-2 s) */
+  if(!jE){try{jE=await tfLoad()}catch(e){jE=null}}else tfLoad().then(()=>{try{bellUp()}catch(e){}}).catch(()=>{});
+  abrFx(0);abrF('es',jE?'ok':'err',jE?'':'sem resposta do servidor');try{bellUp()}catch(e){}
+  const cand=esCand();if(!cand.length)return;
+  ABR.on=1;abrJan();await pP;if(!C.length){abrJan(true,'<div style="color:#C62828;margin-top:8px">⚠ a lista de clientes não carregou: dê a baixa pelo sino</div>');return}
+  abrF('es','ok',cand.length+' comprovante'+(cand.length>1?'s':'')+' para baixa/renovação: '+cand.map(x=>String(x.cli||'').trim()).join(', '));
   tk=setInterval(()=>{if(!ABR.on){clearInterval(tk);return}if(Date.now()-ABR.t0>60000)ABR.skip=1;abrJan()},1000);
   abrP('cp','Baixas e renovações pelos comprovantes');const t1=Date.now();ESTRY=0;
   while(ABR.on&&Date.now()-t1<180000){if(ESRUN||ESJ||ESESCJ){abrDet('cp',ESESCJ?'esperando você escolher o anúncio':ESJ?'toque em CONCLUIR na janela das ações automáticas':'executando…');await abrSl(500);continue}
@@ -1403,7 +1406,7 @@ function pgLink(c){try{const L=pgL(),g=pgS(),ph=[c.cel,c.celcon].map(pg8).filter
  const pf=r.perf||{},cheio=!!(pf.g&&pf.i);if(r.st!=='conc'&&cheio)tfx('pago_set',{id:r.id,st:'conc'}).then(j=>pgSet(j)).catch(()=>{});
  toast('Vinculado ao cadastro '+pgFone(r.tel)+(r.ad?' (anúncio adicional, '+brl(+r.v||0)+' já contado) ✔':r.tot?' (pagou o total, '+brl(+r.v||0)+' já contado) ✔':' (R$ 50 já contado) ✔')+(r.st!=='conc'&&!cheio?' — aguardando perfil para concluir':''));return true}catch(e){return false}}
 /* v141: comprovantes lidos no WhatsApp pelo espectador (programa no computador) */
-const esL=()=>{try{return (TF&&TF.eav)||[]}catch(e){return[]}};
+const esL=()=>{try{return (TF&&TF.eav)||window.ESPEND||[]}catch(e){return[]}};
 /* v148: avisos do espectador numa JANELA SÓ (o que precisa de você primeiro, em vermelho) + ✔ CONCLUIR marca tudo como visto */
 const ES_SB={novo:'cliente novo cadastrado na tela da consultora',pago:'cliente pago (ainda sem planilha)',base:'cliente da base',desconhecido:'não achei o cliente: confira no WhatsApp',cob_ok:'🤖 cobrança enviada na conversa do cliente (já marcada como enviada)',cob_falha:'⚠ cobrança NÃO confirmada na tela',conf_ok:'🤖 confirmação de pagamento enviada ao cliente',conf_falha:'⚠ confirmação de pagamento NÃO enviada ao cliente: mande à mão',info:''};
 const esPrec=x=>x.st==='desconhecido'||x.st==='cob_falha'||x.st==='conf_falha'||x.tp==='atf'||/^⚠/.test(x.tx||'')||/^⚠/.test(x.res||'')||(x.st==='base'&&!/^✔/.test(x.res||''));
@@ -2381,7 +2384,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=180;
+const VERSAO=181;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
