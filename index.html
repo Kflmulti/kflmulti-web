@@ -865,7 +865,7 @@ function nfCount(){const L=(NFP&&NFP.linhas)||[],r=L.filter(x=>!nfF(x));NFC={n:r
 function nfBanner(){const e=$('#nb');if(!e)return;const{n,ant}=NFC,d=diasFimMes();let t='',c='';
  if(ant>0){t='⚠ '+ant+' nota(s) de meses anteriores ainda sem número';c='r'}
  else if(n>0&&d<=3){c=(d==0&&new Date().getHours()>=20)?'r':'';t=d==0?'🧾 '+n+' nota(s) sem emitir — prazo HOJE até 22h':'🧾 '+n+' nota(s) a emitir — o mês fecha em '+d+' dia(s); prazo: último dia, 22h'}
- let fx=nfs;/* v166 (dono 08/12): sem a faixa '🔔 mensagens para enviar' — elas ficam só no sininho */if(!t){const ap=amrPend();if(ap.length){t='📑 AMR de '+amrNome(amrMes(ap[0]))+' pronta — toque para gerar';fx=()=>amr(ap[0])}else{const x=e50l().length;if(x){t='⏰ '+x+' entrada(s) de R$ 50 vencida(s) — lançar NF';fx=e50v}}}e.onclick=fx;e.hidden=!t;e.textContent=t;e.className=c}
+ let fx=nfs;/* v166 (dono 08/12): sem a faixa '🔔 mensagens para enviar' — elas ficam só no sininho */if(!t){const ap=amrPend();if(ap.length){t='📑 AMR de '+amrNome(amrMes(ap[0]))+' pronta — toque para gerar';fx=()=>amr(ap[0])}/* v178ah (dono 10/12): sem a faixa dos R$ 50 vencidos — o FECHAR O DIA lança sozinho; a tela continua no botão do menu */}e.onclick=fx;e.hidden=!t;e.textContent=t;e.className=c}
 async function nfLoad(){const j=await nfx('pend');NFP=j;nfT=Date.now();nfCount();return j}
 function nfBg(){if(!NFP||Date.now()-nfT>12e5)nfLoad().catch(()=>{})}
 setInterval(()=>{if(cur!=='login')nfBg();nfBanner()},6e4);
