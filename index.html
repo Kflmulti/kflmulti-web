@@ -308,6 +308,8 @@ function abrJan(fim,res){if(!ABR.on)return;let el=document.getElementById('abrja
  el.innerHTML='<div style="background:#fff;color:#222;border-radius:14px;padding:18px;max-width:440px;width:100%;max-height:88vh;overflow:auto"><h3 style="margin:0 0 6px">🚀 Dando baixa nos comprovantes</h3><div style="color:#777;font-size:13px;margin-bottom:8px">'+(F?'Pronto.':'Aguarde: o aplicativo fica aqui até terminar.')+'</div>'+
   ABR.P.map(p=>'<div style="padding:8px 0;border-top:1px solid #eee;color:'+(p.st==='err'?'#C62828':p.st==='ok'?'#2E7D32':'#555')+'"><b>'+(p.st==='run'?'⏳':p.st==='ok'?'✔':'⚠')+' '+esc(p.t)+'</b> <span style="font-size:12px;color:#888">'+sg(p)+'</span>'+(p.det?'<div style="font-size:13px;color:#555">'+esc(p.det)+'</div>':'')+'</div>').join('')+
   (F?ABR.res||'':'')+((F||ABR.skip)?'<button class="bt" style="width:100%;height:50px;margin-top:12px;background:'+(F?'#2E7D32':'#9aa3ad')+'" onclick="abrFecha()">'+(F?'✔ ENTRAR':'ENTRAR ASSIM MESMO')+'</button>':'')+'</div>'}
+/* v178bt (dono 10/12): com a janela dos comprovantes aberta, o microfone e o painel do comando de voz ficam desligados (não brigam com a janela) */
+function abrVoz(){try{window.vozEncerra&&window.vozEncerra();window.vozCala&&window.vozCala()}catch(e){}const vp=document.getElementById('vzp');if(vp&&!vp.hidden)vp.hidden=true}
 function abrFecha(){ABR.on=0;const el=document.getElementById('abrjan');if(el)el.style.display='none'}
 function abrFx(on){let el=document.getElementById('abrfx');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='abrfx';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99984;background:#323232;color:#fff;padding:8px 16px;border-radius:18px;font-size:14px;pointer-events:none';el.textContent='⏳ conferindo comprovantes…';document.body.appendChild(el)}}
 const esCand=()=>{const lim=Date.now()/1000-2*86400,A=S.esA||{};return esL().filter(x=>x.st==='base'&&!x.auto&&!A[x.id]&&x.ts>lim&&+x.v>0)};
@@ -319,14 +321,14 @@ async function abrSeq(){ABR.P=[];ABR.t0=Date.now();ABR.on=0;ABR.skip=0;ABR.fimJ=
   if(!jE){try{jE=await tfLoad()}catch(e){jE=null}}else tfLoad().then(()=>{try{bellUp()}catch(e){}}).catch(()=>{});
   abrFx(0);abrF('es',jE?'ok':'err',jE?'':'sem resposta do servidor');try{bellUp()}catch(e){}
   const cand=esCand();if(!cand.length)return;
-  ABR.on=1;abrJan();await pP;if(!C.length){abrJan(true,'<div style="color:#C62828;margin-top:8px">⚠ a lista de clientes não carregou: dê a baixa pelo sino</div>');return}
+  ABR.on=1;abrVoz();abrJan();await pP;if(!C.length){abrJan(true,'<div style="color:#C62828;margin-top:8px">⚠ a lista de clientes não carregou: dê a baixa pelo sino</div>');return}
   abrF('es','ok',cand.length+' comprovante'+(cand.length>1?'s':'')+' para baixa/renovação: '+cand.map(x=>String(x.cli||'').trim()).join(', '));
-  tk=setInterval(()=>{if(!ABR.on){clearInterval(tk);return}if(Date.now()-ABR.t0>60000)ABR.skip=1;abrJan()},1000);
+  tk=setInterval(()=>{if(!ABR.on){clearInterval(tk);return}abrVoz();if(Date.now()-ABR.t0>60000)ABR.skip=1;abrJan()},1000);
   abrP('cp','Baixas e renovações pelos comprovantes');const t1=Date.now();ESTRY=0;
   while(ABR.on&&Date.now()-t1<180000){if(ESRUN||ESJ||ESESCJ){abrDet('cp',ESESCJ?'esperando você escolher o anúncio':ESJ?'toque em CONCLUIR na janela das ações automáticas':'executando…');await abrSl(500);continue}
    if(cur!=='v1'){tela('v1');lista()}await esAuto();await abrSl(400);if(ESRUN||ESJ||ESESCJ)continue;
    if(ESMOT0){abrDet('cp',ESMOT0);await abrSl(1500);continue}break}
-  if(!ABR.on)return;const L=cand.map(x=>{const y=esL().find(z=>z.id===x.id)||x,ok_=/^✔/.test(y.res||'');return{ok_,t:String(y.cli||'').trim()+': '+(y.res||ESMOT[y.id]||'não fiz (sem motivo registrado)')}});
+  if(!ABR.on)return;const L=cand.map(x=>{const y=esL().find(z=>z.id===x.id)||x,r_=ESRES[y.id]||y.res||x.res||'',ok_=/^✔/.test(r_);return{ok_,t:String(y.cli||'').trim()+': '+(r_||ESMOT[y.id]||'não fiz (sem motivo registrado)')}});
   abrF('cp',L.every(z=>z.ok_)?'ok':'err',L.filter(z=>z.ok_).length+' de '+L.length+' feito'+(L.length>1?'s':''));
   abrJan(true,'<div style="margin-top:10px;font-weight:bold">Resumo</div>'+L.map(z=>'<div style="padding:6px 0;color:'+(z.ok_?'#2E7D32':'#C62828')+'">'+(z.ok_?'✔ ':'⚠ ')+esc(z.t.replace(/^[✔⚠] /,''))+'</div>').join(''))}
  catch(e){if(ABR.on)abrJan(true,'<div style="color:#C62828;margin-top:8px">⚠ erro: '+esc(String(e&&e.message||e).slice(0,150))+'</div>')}
@@ -1451,7 +1453,7 @@ function esConfTx(tipo,c,reat,v){const H='🔔 *Mensagem automática do sistema 
  if(tipo==='baixa')return H+'Recebemos seu pagamento de '+vv+' ✅\nBaixa efetuada. Seu anúncio segue normalmente até '+dm5(c.fim)+'. Obrigado!';
  return H+'Recebemos seu pagamento de '+vv+' ✅\n'+(reat?'Seu plano '+nm+' foi reativado: de '+dm5(c.inicio)+' até '+dm5(c.fim)+'. Nossa equipe já está religando seu anúncio, é só aguardar.':'Seu plano '+nm+' foi renovado: de '+dm5(c.inicio)+' até '+dm5(c.fim)+'. Obrigado pela confiança!')}
 /* v178bn (dono 10/12): o 2º anúncio do cliente tem o mesmo nome e o código muda só no 1º número (074662 → 174662) */
-const ESESC={},ESMOT={};let ESESCJ=0,ESMOT0='';
+const ESESC={},ESMOT={},ESRES={};let ESESCJ=0,ESMOT0='';
 const cbase_=n=>String(n||'').replace(/\s*\d{4,6}\s*$/,'').trim().toLowerCase();
 const cd6g=n=>(String(n||'').match(/(\d{4,6})\s*$/)||[])[1]||'';   /* v178bp: o cd6 só existia dentro de outra rotina (erro das 20:17) */
 function esIrmaos(nm){const k=cd6g(nm);if(k.length!==6)return[];const b=cbase_(nm),f5=k.slice(-5);return C.map((c,i)=>({c,i})).filter(o=>{const k2=cd6g(o.c.cliente);return k2.length===6&&k2.slice(-5)===f5&&cbase_(o.c.cliente)===b})}
@@ -1492,7 +1494,8 @@ const vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo=
   if(!bom&&MS.length)res+=' ('+MS.join(' ').slice(0,120)+')';
   if(bom){fez=1;espAdd(c.cliente.trim()+' — '+res);try{await tfx('esp_conf_add',{id:x.id,cli:c.cliente.trim(),ph:ntFone(c),txt:esConfTx(tipo,c,reat,v)});res+=' · confirmação ao cliente na fila'}catch(e){res+=' · ⚠ não pus a confirmação ao cliente na fila'}
    if(tipo==='baixa'&&window.ESNF){try{await tfx('esp_conf_add',{id:x.id+'nf',cli:c.cliente.trim(),ph:ntFone(c),txt:nfTxC(window.ESNF.f)});res+=' · pedido dos dados da nota na fila'}catch(e){res+=' · ⚠ não pus o pedido dos dados da nota na fila'}window.ESNF=null}}
-  x.auto=Date.now()/1000;x.res=res;try{await tfx('esp_av_auto',{id:x.id,res,fim:1})}catch(e){}
+  x.auto=Date.now()/1000;x.res=res;ESRES[x.id]=res;   /* v178bt: o resumo da abertura lê daqui (a lista do servidor pode chegar sem o resultado) */
+ try{await tfx('esp_av_auto',{id:x.id,res,fim:1})}catch(e){}
   r.st=bom?'ok':'err';r.tx=res.replace(/^[✔⚠] /,'');esJan(R,0)}}
  finally{ESRUN=0}
  if(fez)await save();ESJ.volta=()=>{if(eraNt)nt();else if(vt!=='v1')tela(vt)};esJan(R,1);try{bellUp()}catch(e){}}
@@ -2384,7 +2387,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=181;
+const VERSAO=182;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
