@@ -309,8 +309,9 @@ function abrJan(fim,res){if(!ABR.on)return;let el=document.getElementById('abrja
   ABR.P.map(p=>'<div style="padding:8px 0;border-top:1px solid #eee;color:'+(p.st==='err'?'#C62828':p.st==='ok'?'#2E7D32':'#555')+'"><b>'+(p.st==='run'?'⏳':p.st==='ok'?'✔':'⚠')+' '+esc(p.t)+'</b> <span style="font-size:12px;color:#888">'+sg(p)+'</span>'+(p.det?'<div style="font-size:13px;color:#555">'+esc(p.det)+'</div>':'')+'</div>').join('')+
   (F?ABR.res||'':'')+((F||ABR.skip)?'<button class="bt" style="width:100%;height:50px;margin-top:12px;background:'+(F?'#2E7D32':'#9aa3ad')+'" onclick="abrFecha()">'+(F?'✔ ENTRAR':'ENTRAR ASSIM MESMO')+'</button>':'')+'</div>'}
 /* v178bt (dono 10/12): com a janela dos comprovantes aberta, o microfone e o painel do comando de voz ficam desligados (não brigam com a janela) */
-function abrVoz(){try{window.vozEncerra&&window.vozEncerra();window.vozCala&&window.vozCala()}catch(e){}const vp=document.getElementById('vzp');if(vp&&!vp.hidden)vp.hidden=true}
-function abrFecha(){ABR.on=0;const el=document.getElementById('abrjan');if(el)el.style.display='none'}
+function abrVoz(){if(!document.getElementById('abrvzcss')){const s=document.createElement('style');s.id='abrvzcss';s.textContent='body.abrvz #vzp{display:none!important}';document.head.appendChild(s)}   /* v178cf (dono 11/12): o painel abria e fechava toda hora → some de vez enquanto a janela está aberta */
+ if(document.body.classList.contains('abrvz'))return;document.body.classList.add('abrvz');try{window.vozEncerra&&window.vozEncerra();window.vozCala&&window.vozCala();window.vozLivrePausa&&window.vozLivrePausa()}catch(e){}}
+function abrFecha(){ABR.on=0;document.body.classList.remove('abrvz');try{window.vozLivreVolta&&window.vozLivreVolta()}catch(e){}const el=document.getElementById('abrjan');if(el)el.style.display='none'}
 function abrFx(on){let el=document.getElementById('abrfx');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='abrfx';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99984;background:#323232;color:#fff;padding:8px 16px;border-radius:18px;font-size:14px;pointer-events:none';el.textContent='⏳ conferindo comprovantes…';document.body.appendChild(el)}}
 const esCand=()=>{const lim=Date.now()/1000-2*86400,A=S.esA||{};return esL().filter(x=>x.st==='base'&&!x.auto&&!A[x.id]&&x.ts>lim&&+x.v>0)};
 async function abrSeq(){ABR.P=[];ABR.t0=Date.now();ABR.on=0;ABR.skip=0;ABR.fimJ=0;ABR.res='';let tk=0;
@@ -2387,7 +2388,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=182;
+const VERSAO=183;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3032,6 +3033,7 @@ window.vozEmpresa=()=>{if(!SR&&!TTS){toast&&toast('Este aparelho não fala');ret
 window.vozFala=(m,mx)=>{try{if(!TTS||typeof SpeechSynthesisUtterance=='undefined')return;const u=new SpeechSynthesisUtterance(fix(m));u.lang='pt-BR';u.rate=Math.min(2.8,rtLen(u.text)*(mx||1));const v=(TTS.getVoices()||[]).find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;TTS.speak(u)}catch(e){}};
 window.vozCala=()=>{try{TTS&&TTS.cancel()}catch(e){}};
 window.vozPergunta=()=>{if(!SR)return;let n=0;const iv=setInterval(()=>{n++;let fala=false;try{fala=TTS&&(TTS.speaking||TTS.pending)}catch(e){}if(!fala||n>150){clearInterval(iv);if(st=='idle'||st=='falando'||true)say(pick(MAIS),()=>listen(1))}},400)};
+window.vozLivrePausa=()=>{lvBusy=0;try{lvRec&&lvRec.abort()}catch(e){}lvRec=null};window.vozLivreVolta=()=>{if(LIVRE)setTimeout(lvOpen,800)};
 window.vozEncerra=()=>{sess=false;clearTimeout(TM);try{rec&&rec.abort()}catch(e){}B.classList.remove('on')};
 /* ---------- roteador ---------- */
 /* ---------- sinônimos: leva variações para os comandos que o app já entende ---------- */
@@ -3202,7 +3204,7 @@ let LIVRE=0,lvRec=null,lvBusy=0,lsn=0,lvH=0;
 function lvBadge(on){let b=document.getElementById('lvb');if(!b){b=document.createElement('button');b.id='lvb';b.style.cssText='position:fixed;top:8px;right:8px;z-index:40;border:2px solid #fff;border-radius:18px;background:#512BD4;color:#fff;font-size:13px;padding:6px 12px;box-shadow:0 2px 8px #0005';b.onclick=()=>stopLivre(true);document.body.appendChild(b)}b.textContent='🟣 Layla ouvindo · toque para sair';b.hidden=!on}
 function stopLivre(say0){LIVRE=0;lvBusy=0;try{lvRec&&lvRec.abort()}catch(e){}lvRec=null;lvBadge(false);if(say0!==2)say('Bate-papo desativado.')}
 function startLivre(){if(!SR){say('Este aparelho não tem reconhecimento de voz no navegador.');return}LIVRE=1;lvBusy=0;lvBadge(true);say('Oi, sou a Layla. Bate-papo ativado. Chame meu nome antes de cada comando.')}
-function lvOpen(){if(!LIVRE||lvRec||!SR)return;if(Date.now()<lsn){setTimeout(lvOpen,800);return}if(st=='falando'||st=='ouvindo'||st=='exec')return;const me=lvRec=new SR();me.lang='pt-BR';me.continuous=true;me.interimResults=false;me.maxAlternatives=3;
+function lvOpen(){if(!LIVRE||lvRec||!SR)return;if(document.body.classList.contains('abrvz')){setTimeout(lvOpen,1500);return}if(Date.now()<lsn){setTimeout(lvOpen,800);return}if(st=='falando'||st=='ouvindo'||st=='exec')return;const me=lvRec=new SR();me.lang='pt-BR';me.continuous=true;me.interimResults=false;me.maxAlternatives=3;
  me.onresult=async e=>{if(!LIVRE||lvBusy||lvRec!==me)return;const r=e.results[e.results.length-1];if(!r.isFinal)return;const a=[];for(let i=0;i<r.length;i++)a.push(r[i].transcript);const z=a.map(nz);
   if(z.some(t=>STOPLV.test(t.replace(LAY,'')))){stopLivre();return}
   if(!z.some(t=>LAY.test(t))&&!JTok())return;
