@@ -237,20 +237,22 @@ async function ctFicha(cli){const el=$('#ctf');if(!el)return;el.innerHTML='<div 
  catch(e){el.innerHTML='<div class="card" style="color:#777;margin:8px 0">📇 Não consegui ler a conta de anúncios ('+esc(String(e.message||e).slice(0,80))+').</div>'}}
 /* v132: a vaga é do NÚMERO (DDD + 8 últimos dígitos): o mesmo número em vários anúncios conta uma vez; só sai se nenhum anúncio com ele estiver ativo */
 const ctNk=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length>=10?d.slice(0,2)+d.slice(-8):''};
+/* v178cu (ficha D3): data em que o cliente disse que NÃO renova (registrada pelo espectador), por código */
+const ctNr=(j,R)=>{const n=(j&&j.nr)||{};for(const x of R||[]){const m=/(\d{4,6})\s*$/.exec(String(x.c||''));if(m&&n[m[1]])return n[m[1]]}return ''};
 function ctLimpa(j){const [y,mo,d]=j.hoje.split('-'),h=Date.UTC(+y,+mo-1,+d)/864e5,de=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s||'').trim());return m?Date.UTC(+m[3],+m[2]-1,+m[1])/864e5:null},o={SIM:{L:[],T:[]},ESPECIAL:{L:[],T:[]}},A={};
  j.L.forEach(x=>{const k=ctNk(x.cc);if(k)(A[k]=A[k]||[]).push(x)});
  ['SIM','ESPECIAL'].forEach(c=>{const G={};j.L.forEach(x=>{if(x.r!==c)return;const k=ctNk(x.cc)||('c:'+rcN(x.c));(G[k]=G[k]||{k,c,R:[]}).R.push(x)});
   (j.res||[]).forEach(r=>{if(r.r!==c)return;const k=ctNk(r.cc);if(k&&G[k])return;const q=k||('p:'+r.id);G[q]={k:q,c,res:1,R:[{c:r.c+' (em andamento)',r:c,cc:r.cc,f:''}]}});/* v138: vaga reservada de cliente novo em andamento */
   Object.values(G).forEach(g=>{if(g.res){g.all=g.R;g.cc=g.R[0].cc;g.ul=g.R[0];g.dd=null;g.at=g.R;o[c].T.push(g);return}g.all=g.k.startsWith('c:')?g.R:(A[g.k]||g.R);g.cc=(g.R.find(x=>x.cc)||{}).cc||'';let mx=null,ul=null;
    g.all.forEach(x=>{const f=de(x.f);if(f!=null&&(mx==null||f>mx)){mx=f;ul=x}});g.ul=ul||g.R[0];g.dd=mx==null?null:h-mx;g.at=g.all.filter(x=>{const f=de(x.f);return f!=null&&f>=h});o[c].T.push(g);
-   if(g.at.length||g.dd==null)return;const dd=g.dd,pv=num(g.ul.pg||'');
-   if(c==='SIM'){if(dd>0&&pv>0)o[c].L.push({...g,p:1,t:'Não concluiu o pagamento ('+g.ul.pg+') e o plano terminou há '+dd+' dia'+(dd>1?'s':'')});else if(dd>=7)o[c].L.push({...g,p:2,t:'Desligado há '+dd+' dias'})}
-   else if(dd>=60)o[c].L.push({...g,p:2,t:'Desligado há '+dd+' dias'});else if(dd>0)(o[c].X=o[c].X||[]).push({...g,p:3,t:'Desligado há '+dd+' dia'+(dd>1?'s':'')+' (menos de 60: só para chegar às 10 vagas)'})})});
- Object.values(o).forEach(g=>{g.L.sort((a,b)=>a.p-b.p||b.dd-a.dd);g.T.sort((a,b)=>(b.dd==null?-1e9:b.dd)-(a.dd==null?-1e9:a.dd))});
+   if(g.at.length||g.dd==null)return;const dd=g.dd,pv=num(g.ul.pg||'');const nr=ctNr(j,g.all),nt=nr?' · disse que não renova ('+nr+')':'';g.nr=nr?1:0;/* v178cu (ficha D3) */
+   if(c==='SIM'){if(dd>0&&pv>0)o[c].L.push({...g,p:1,t:'Não concluiu o pagamento ('+g.ul.pg+') e o plano terminou há '+dd+' dia'+(dd>1?'s':'')+nt});else if(dd>=7)o[c].L.push({...g,p:2,t:'Desligado há '+dd+' dias'+nt})}
+   else if(dd>=60)o[c].L.push({...g,p:2,t:'Desligado há '+dd+' dias'+nt});else if(dd>0)(o[c].X=o[c].X||[]).push({...g,p:3,t:'Desligado há '+dd+' dia'+(dd>1?'s':'')+' (menos de 60: só para chegar às 10 vagas)'+nt})})});
+ Object.values(o).forEach(g=>{g.L.sort((a,b)=>a.p-b.p||(b.nr||0)-(a.nr||0)||b.dd-a.dd);g.T.sort((a,b)=>(b.dd==null?-1e9:b.dd)-(a.dd==null?-1e9:a.dd))});
  /* v138: meta do fim do dia = 10 vagas livres somando as duas contas (Rotativa primeiro; depois Fidelidade 60+; se faltar, Fidelidade abaixo de 60) */
  const lv=k=>Math.max(0,49-o[k].T.length),liv=lv('SIM')+lv('ESPECIAL'),falta=Math.max(0,10-liv);let q=falta;
  o.SIM.L.forEach(r=>{if(q>0){r.sug=1;q--}});o.ESPECIAL.L.forEach(r=>{if(q>0){r.sug=1;q--}});
- if(q>0){const X=(o.ESPECIAL.X||[]).sort((a,b)=>b.dd-a.dd).slice(0,q);X.forEach(r=>{r.sug=1});o.ESPECIAL.L.push(...X);q-=X.length}
+ if(q>0){const X=(o.ESPECIAL.X||[]).sort((a,b)=>(b.nr||0)-(a.nr||0)||b.dd-a.dd).slice(0,q);X.forEach(r=>{r.sug=1});o.ESPECIAL.L.push(...X);q-=X.length}
  o.meta={liv,falta,sim:lv('SIM'),esp:lv('ESPECIAL'),sem:q,res:(j.res||[]).length};return o}
 const ctAn=g=>`<div style="color:#777;font-size:12px;margin-top:4px">Anúncios com este número:</div>`+g.all.map(x=>`<div style="color:#555;font-size:12px;margin-left:8px">• ${esc(x.c)} · ${CTN[x.r]||'fora das contas'} · fim ${esc(x.f||'—')}</div>`).join('');
 let CTV='SIM';
@@ -2277,7 +2279,7 @@ function rcHtml(){let f;try{f=rcFila()}catch(e){return ''}const l=rcLim(),T=(S.r
  const feitos=Object.keys(T).filter(k=>T[k].last===K).map(k=>{const c=C.find(c=>rcN(c.cliente)===k);return c?c.cliente.trim():k});
  if(!show.length&&!feitos.length&&!f.nf.length)return '';
  return `<div class="lb" style="margin-top:14px">🔁 Reconquista (${f.fe}/${l} hoje)</div>`+(feitos.length?`<div style="color:#2E7D32;font-size:13px;margin:2px 12px">✔ Já chamados hoje: ${feitos.map(esc).join(', ')}</div>`:'')+show.map(x=>{const d=pd(x.c.fim),n=(T[x.k]||{}).n||0,ph=ntFone(x.c),ky=encodeURIComponent(x.k).replace(/'/g,'%27');
-  return `<div class="card" style="margin:6px 0;padding:12px;border-left:6px solid #C62828" onclick="rcGo('${ky}')"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.c.cliente.trim())}</b><span style="white-space:nowrap">🔁</span></div><div style="color:#777;font-size:13px">Parado desde ${d?fm(d):'?'} (${x.dd>=60?Math.round(x.dd/30)+' meses':x.dd+' dias'}) · ${x.w} semana${x.w>1?'s':''} paga${x.w>1?'s':''}${n?' · já chamado '+n+'x':''}${ph?'':' · ⚠ sem celular'}</div><div style="text-align:right"><button class="bt" style="height:32px;padding:0 12px;font-size:14px" onclick="event.stopPropagation();rcSkip('${ky}')">pular</button></div></div>`}).join('')
+  return `<div class="card" style="margin:6px 0;padding:12px;border-left:6px solid #C62828" onclick="rcGo('${ky}')"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.c.cliente.trim())}</b><span style="white-space:nowrap">🔁</span></div><div style="color:#777;font-size:13px">${(()=>{const r=ctNr(CTA,[{c:x.c.cliente}]);return r?'💬 Disse que não renova ('+r+') · ':''})()}Parado desde ${d?fm(d):'?'} (${x.dd>=60?Math.round(x.dd/30)+' meses':x.dd+' dias'}) · ${x.w} semana${x.w>1?'s':''} paga${x.w>1?'s':''}${n?' · já chamado '+n+'x':''}${ph?'':' · ⚠ sem celular'}</div><div style="text-align:right"><button class="bt" style="height:32px;padding:0 12px;font-size:14px" onclick="event.stopPropagation();rcSkip('${ky}')">pular</button></div></div>`}).join('')
   +(f.nf.length?`<div style="color:#C62828;font-size:13px;margin:4px 12px">⚠ não encontrado na lista de clientes: ${f.nf.map(esc).join(', ')}</div>`:'')}
 function rcGo(k){k=decodeURIComponent(k);const x=rcFila().fila.find(x=>x.k===k);if(!x)return;const ph=ntFone(x.c);if(!ph)return alert('Este cliente está sem celular cadastrado.');
  go('https://wa.me/'+ph+'?text='+encodeURIComponent(rcTx(x.c)));const R=S.rc=S.rc||{},T=R.t=R.t||{};(R.log=R.log||[]).push({k,nome:x.c.cliente,dt:iso(hoje()),ts:Date.now(),src:x.src||'?',dp:x.dd||0,w:x.w||0,ren:x.ren||0});T[k]={n:((T[k]||{}).n||0)+1,last:iso(hoje())};save();setTimeout(nt,300)}
@@ -2388,7 +2390,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=183;
+const VERSAO=184;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
