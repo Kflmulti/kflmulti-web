@@ -312,8 +312,8 @@ function abrJan(fim,res){if(!ABR.on)return;let el=document.getElementById('abrja
   (F?ABR.res||'':'')+((F||ABR.skip)?'<button class="bt" style="width:100%;height:50px;margin-top:12px;background:'+(F?'#2E7D32':'#9aa3ad')+'" onclick="abrFecha()">'+(F?'✔ ENTRAR':'ENTRAR ASSIM MESMO')+'</button>':'')+'</div>'}
 /* v178bt (dono 10/12): com a janela dos comprovantes aberta, o microfone e o painel do comando de voz ficam desligados (não brigam com a janela) */
 function abrVoz(){if(!document.getElementById('abrvzcss')){const s=document.createElement('style');s.id='abrvzcss';s.textContent='body.abrvz #vzp{display:none!important}';document.head.appendChild(s)}   /* v178cf (dono 11/12): o painel abria e fechava toda hora → some de vez enquanto a janela está aberta */
- if(document.body.classList.contains('abrvz'))return;document.body.classList.add('abrvz');try{window.vozEncerra&&window.vozEncerra();window.vozCala&&window.vozCala();window.vozLivrePausa&&window.vozLivrePausa()}catch(e){}}
-function abrFecha(){ABR.on=0;document.body.classList.remove('abrvz');try{window.vozLivreVolta&&window.vozLivreVolta()}catch(e){}const el=document.getElementById('abrjan');if(el)el.style.display='none'}
+ if(document.body.classList.contains('abrvz'))return;document.body.classList.add('abrvz');try{window.vozFecha&&window.vozFecha();window.vozEncerra&&window.vozEncerra();window.vozCala&&window.vozCala();window.vozLivrePausa&&window.vozLivrePausa()}catch(e){}}
+function abrFecha(){ABR.on=0;document.body.classList.remove('abrvz');const el=document.getElementById('abrjan');if(el)el.style.display='none'}
 function abrFx(on){let el=document.getElementById('abrfx');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='abrfx';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99984;background:#323232;color:#fff;padding:8px 16px;border-radius:18px;font-size:14px;pointer-events:none';el.textContent='⏳ conferindo comprovantes…';document.body.appendChild(el)}}
 const esCand=()=>{const lim=Date.now()/1000-2*86400,A=S.esA||{};return esL().filter(x=>x.st==='base'&&!x.auto&&!A[x.id]&&x.ts>lim&&+x.v>0)};
 async function abrSeq(){ABR.P=[];ABR.t0=Date.now();ABR.on=0;ABR.skip=0;ABR.fimJ=0;ABR.res='';let tk=0;
@@ -1462,14 +1462,14 @@ const cbase_=n=>String(n||'').replace(/\s*\d{4,6}\s*$/,'').trim().toLowerCase();
 const cd6g=n=>(String(n||'').match(/(\d{4,6})\s*$/)||[])[1]||'';   /* v178bp: o cd6 só existia dentro de outra rotina (erro das 20:17) */
 function esIrmaos(nm){const k=cd6g(nm);if(k.length!==6)return[];const b=cbase_(nm),f5=k.slice(-5);return C.map((c,i)=>({c,i})).filter(o=>{const k2=cd6g(o.c.cliente);return k2.length===6&&k2.slice(-5)===f5&&cbase_(o.c.cliente)===b})}
 /* v178de (dono 12/12, Pizzaria 1905 R$ 90): renovação paga em PARTE → o dono escolhe: renovar em confiança (baixa do que pagou, o resto fica em aberto) ou não fazer nada */
-function esParcial(p){if(ESESCJ)return;ESESCJ=1;const {x,c}=p,e_=+x.esp||150,r_=r2(e_-(+x.v));let el=document.getElementById('esesc');if(!el){el=document.createElement('div');el.id='esesc';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99991;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+function esParcial(p){if(ESESCJ)return;ESESCJ=1;try{window.vozFecha&&window.vozFecha()}catch(e){}const {x,c}=p,e_=+x.esp||150,r_=r2(e_-(+x.v));let el=document.getElementById('esesc');if(!el){el=document.createElement('div');el.id='esesc';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99991;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
  el.hidden=false;el.style.display='flex';window.__espar=p;
  el.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%"><h3 style="margin:0 0 4px">💳 Pagamento parcial</h3><div style="color:#555;font-size:14px;margin-bottom:12px"><b>'+esc(c.cliente.trim())+'</b> pagou <b>'+brl(+x.v)+'</b> de <b>'+brl(e_)+'</b> ('+esc(c.plano||'')+', até '+esc(c.fim||'?')+').<br>Falta <b>'+brl(r_)+'</b>.</div>'+
   '<button class="bt" style="width:100%;height:50px;background:#2E7D32" onclick="esParOk(1)">RENOVAR EM CONFIANÇA<br><small>baixa de '+brl(+x.v)+' · fica '+brl(r_)+' em aberto</small></button>'+
   '<button class="bt" style="width:100%;height:46px;margin-top:10px;background:#777" onclick="esParOk(0)">NÃO FAZER NADA</button></div>'}
 function esParOk(k){const p=window.__espar,el=document.getElementById('esesc');if(el){el.hidden=true;el.style.display='none'}ESESCJ=0;window.__espar=null;if(!p)return;
  ESPARC[p.x.id]=k?'ren':'__nao';if(!k){try{tfx('esp_av_auto',{id:p.x.id,res:'pagamento parcial: o dono tocou em NÃO FAZER NADA'})}catch(e){}p.x.auto=Date.now()/1000;ESRES[p.x.id]='não fazer nada (pagamento parcial)'}setTimeout(()=>{try{esAuto()}catch(e){}},300)}
-function esEscolhe(p){if(ESESCJ)return;ESESCJ=1;const {x,ir}=p;let el=document.getElementById('esesc');if(!el){el=document.createElement('div');el.id='esesc';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99991;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+function esEscolhe(p){if(ESESCJ)return;ESESCJ=1;try{window.vozFecha&&window.vozFecha()}catch(e){}const {x,ir}=p;let el=document.getElementById('esesc');if(!el){el=document.createElement('div');el.id='esesc';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99991;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
  el.hidden=false;el.style.display='flex';
  el.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;max-height:88vh;overflow:auto"><h3 style="margin:0 0 4px">💳 Qual anúncio renovar?</h3><div style="color:#555;font-size:14px;margin-bottom:10px">Comprovante de <b>'+brl(+x.v)+'</b> de <b>'+esc(String(x.cli||'').trim())+'</b>. Este cliente tem '+ir.length+' anúncios: toque no certo.</div>'+
   ir.map((o,k)=>`<div onclick="esEscOk(${k})" style="border:2px solid #1565C0;border-radius:10px;padding:10px;margin:10px 0;cursor:pointer"><b>${esc(o.c.cliente.trim())}</b><div style="font-size:13px;color:#555">${esc(o.c.plano||'')}<br>${esc(o.c.inicio||'?')} até ${esc(o.c.fim||'?')} · ${ok(o.c)?'<span style="color:#2E7D32">ativo</span>':'<span style="color:#C62828">não ativo</span>'}</div><div id="esesci${k}" style="color:#777;font-size:13px;margin-top:6px">Carregando o criativo…</div></div>`).join('')+
@@ -2403,7 +2403,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=185;
+const VERSAO=186;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3049,6 +3049,7 @@ window.vozFala=(m,mx)=>{try{if(!TTS||typeof SpeechSynthesisUtterance=='undefined
 window.vozCala=()=>{try{TTS&&TTS.cancel()}catch(e){}};
 window.vozPergunta=()=>{if(!SR)return;let n=0;const iv=setInterval(()=>{n++;let fala=false;try{fala=TTS&&(TTS.speaking||TTS.pending)}catch(e){}if(!fala||n>150){clearInterval(iv);if(st=='idle'||st=='falando'||true)say(pick(MAIS),()=>listen(1))}},400)};
 window.vozLivrePausa=()=>{lvBusy=0;try{lvRec&&lvRec.abort()}catch(e){}lvRec=null};window.vozLivreVolta=()=>{if(LIVRE)setTimeout(lvOpen,800)};
+window.vozFecha=()=>{try{fechaCaixa()}catch(e){}};   /* v178df (dono 12/12): janela automática abriu = igual tocar no ✖ (fecha o painel e desliga o microfone; não volta sozinho) */
 window.vozEncerra=()=>{sess=false;clearTimeout(TM);try{rec&&rec.abort()}catch(e){}B.classList.remove('on')};
 /* ---------- roteador ---------- */
 /* ---------- sinônimos: leva variações para os comandos que o app já entende ---------- */
