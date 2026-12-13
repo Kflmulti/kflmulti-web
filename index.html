@@ -526,7 +526,7 @@ const meuHoje=()=>S.mtMeu?meuHojeD().tot:(S.meuAtivo?MD():0);
 function meuDias(){const [m,y]=S.mes.split('/'),ini=y+'-'+m+'-01',t=mtT();
  let a=ini<'2026-11-01'?'2026-11-01':ini;const o=[];for(let n=mtDn(a);n<=mtDn(t);n++){const d=mtIso(n);if(d.slice(0,7)!==y+'-'+m)break;o.push(d)}return o}
 function meuSync(){if(!S.mtMeu)return 0;let ch=0;S.meuLg=S.meuLg||{};const H=S.hist=S.hist||{};
- for(const d of meuDias()){const v=meuDia1(d).tot,o=S.meuLg[d]||0,df=r2(v-o);if(Math.abs(df)>=0.01){S.meuTotal=r2((S.meuTotal||0)+df);metaCusta(df);S.meuLg[d]=v;ch=1}if(H[d]&&r2(H[d].ma||0)!==v){H[d].ma=v;ch=1}}
+ for(const d of meuDias()){const v=d===mtT()?r2(meuDia1(d).tot*diaFr()):meuDia1(d).tot,o=S.meuLg[d]||0,df=r2(v-o);if(Math.abs(df)>=0.01){S.meuTotal=r2((S.meuTotal||0)+df);metaCusta(df);S.meuLg[d]=v;ch=1}if(H[d]&&r2(H[d].ma||0)!==v){H[d].ma=v;ch=1}}
  const lim=mtIso(mtDn(mtT())-70);Object.keys(S.meuLg).forEach(k=>{if(k<lim){delete S.meuLg[k];ch=1}});return ch}
 function meuMig(){if(S.mtMeu)return 0;const M=mtS();if(!(M.cmp||[]).length)return 0;S.mtMeu=1;S.meuLg={};const D=meuDias();let T=0;
  D.forEach(d=>{const v=meuDia1(d).tot;S.meuLg[d]=v;T=r2(T+v);if(S.hist&&S.hist[d])S.hist[d].ma=v});
@@ -539,7 +539,7 @@ function rbMark(){try{const h=hoje();if(S.metaP&&!S.rbAv&&diasFimMes()==0&&(S.re
 function rbEstMes(){const ym=S.mes.split('/').reverse().join('-');return r2(Object.keys(S.hist||{}).filter(k=>k.startsWith(ym)).reduce((t,k)=>{const x=S.hist[k];return t+(x.atv||0)*(x.cd||9)+(x.ma||0)},0))}
 const FD=()=>{const v=S.fundoDia;return v==null||!(v>=0)?100:v};
 const diasDesde=(u,h)=>{if(!u)return 1;const n=Math.round((fromIso(h)-fromIso(u))/864e5);return isNaN(n)?1:Math.max(1,Math.min(62,n))};
-function diario(){const h=iso(new Date());let c=0;try{fix136();fix137()}catch(e){}try{if(meuMig())c=1;if(meuSync())c=1}catch(e){}if(S.meuUltimo!==h){const n=diasDesde(S.meuUltimo,h);if(S.meuAtivo&&!S.mtMeu){S.meuTotal=r2((S.meuTotal||0)+n*MD());metaCusta(n*MD());S.meuCh=h}S.meuUltimo=h;c=1}if(rbMark())c=1;if(S.fundoUlt!==h){const n=diasDesde(S.fundoUlt,h);S.fundo=r2((S.fundo||0)+n*FD());if(S.fundoMes!=null)S.fundoMes=r2(S.fundoMes+n*FD());S.fundoUlt=h;c=1}return c}
+function diario(){const h=iso(new Date());let c=0;try{fix136();fix137()}catch(e){}try{if(meuMig())c=1;if(meuSync())c=1}catch(e){}try{if(C&&C.length&&anuDia())c=1}catch(e){}if(S.meuUltimo!==h){const n=diasDesde(S.meuUltimo,h);if(S.meuAtivo&&!S.mtMeu){S.meuTotal=r2((S.meuTotal||0)+n*MD());metaCusta(n*MD());S.meuCh=h}S.meuUltimo=h;c=1}if(rbMark())c=1;if(S.fundoUlt!==h){const n=diasDesde(S.fundoUlt,h);S.fundo=r2((S.fundo||0)+n*FD());if(S.fundoMes!=null)S.fundoMes=r2(S.fundoMes+n*FD());S.fundoUlt=h;c=1}return c}
 const sm=(a,k)=>a.reduce((t,x)=>t+x[k],0),cardP=(ic,t,v,cor,f)=>cardF(ic,t,v,cor,f,'+');
 const SCI={E:'🏢',P:'👤'},SCN={E:'Empresa',P:'Pessoal'};
 const addVarEntry=(nome,v,fx,sc)=>{const f=(S.fixos||[]).find(x=>(x.nome||'').trim().toLowerCase()===nome.toLowerCase());if(f&&fx)sc=f.sc||'P';sc=sc||'P';S.lastSc=sc;
@@ -562,7 +562,7 @@ const vAdd=run(async()=>{const n=$('#vnm').value.trim(),v=r2(num($('#vvl').value
 const scTg=run(async i=>{const f=S.fixos[i],pago=f.incluso&&fxAtivo(f);if(pago)fxEf(f,-1);f.sc=(f.sc||'P')==='P'?'E':'P';if(pago)fxEf(f,1);amrFx(f,!!f.incluso);await save();fp()});
 const limItens=()=>{const m=new Map();(S.fixos||[]).filter(x=>x.var).forEach(x=>{m.set((x.nome||'').trim().toLowerCase(),{n:(x.nome||'').trim(),sc:x.sc||'P'})});Object.keys(S.lim||{}).forEach(n=>{const k=n.trim().toLowerCase();if(!m.has(k))m.set(k,{n:n.trim(),sc:'P'})});return[...m.values()].map(x=>({n:x.n,sc:x.sc,L:limOf(x.n)})).filter(x=>x.L>0)};
 function fpCalc(){const fx=S.fixos=S.fixos||[],vr=S.vars||[],cd=r2(cdOf('GOLD')),sv=S.fundo||0,imp=r2(FAT()*IP()/100);
- let cr=0;const t=hoje(),aguard=new Map();(S.ent||[]).forEach(x=>{if(x.k==='N'&&!x.done)aguard.set(String(x.cli||'').trim().toLowerCase(),x)});ativos().forEach(c=>{const d=pd(c.fim);if(d){const n=Math.round((d-t)/864e5);let rem=S.anuUlt===iso(t)?n-1:n;const nn=aguard.get(String(c.cliente||'').trim().toLowerCase());if(nn&&nn.dt){const e0=fromIso(mkI(nn.dt));if(!isNaN(e0))rem=Math.min(rem,Math.max(0,2-Math.round((t-e0)/864e5)))}if(rem>0)cr+=rem*cdOf(c.plano)}});cr=r2(cr);
+ let cr=0;const t=hoje(),aguard=new Map();(S.ent||[]).forEach(x=>{if(x.k==='N'&&!x.done)aguard.set(String(x.cli||'').trim().toLowerCase(),x)});ativos().forEach(c=>{const d=pd(c.fim);if(d){const n=Math.round((d-t)/864e5);let rem=n-(S.anuHj&&S.anuHj.d===iso(t)?S.anuHj.f:(S.anuUlt===iso(t)?1:0));const nn=aguard.get(String(c.cliente||'').trim().toLowerCase());if(nn&&nn.dt){const e0=fromIso(mkI(nn.dt));if(!isNaN(e0))rem=Math.min(rem,Math.max(0,2-Math.round((t-e0)/864e5)))}if(rem>0)cr+=rem*cdOf(c.plano)}});cr=r2(cr);
  const fr=(()=>{const t=hoje();return t.getDate()/new Date(t.getFullYear(),t.getMonth()+1,0).getDate()})();
  const D=(k,Ex)=>{const f=fx.filter(x=>(x.sc||'P')===k),fn=f.filter(x=>!x.var),v=vr.filter(x=>(x.sc||'P')===k),sal=k=='E'?saldoEf():saldoPf(),car=k=='E'?cartEf():cartP(),rb=r2(S.reemb||0),tot=r2(sm(fn,'valor')),pg=r2(sm(fn.filter(x=>x.incluso),'valor')),pe=r2(tot-pg),peT=k=='E'?r2(sm(fn.filter(x=>!x.incluso&&x.tp),'valor')):0,vt=r2(sm(v,'v')),vnf=r2(sm(v.filter(x=>!x.fx),'v')),rec=r2(k=='E'?sal-car-rb:sal-car+rb),
   LM=limItens().filter(x=>x.sc===k),rl=r2(LM.reduce((t,x)=>t+Math.max(0,x.L-catGasto(x.n)),0)),nx=r2(LM.reduce((t,x)=>t+x.L,0)*fr),
@@ -828,7 +828,7 @@ const lucroMes=()=>r2(FAT()+pendN()-r2(FAT()*IP()/100)-CUS()-(S.meuTotal||0));
 const META_DEF=25000;
 function metaV(){const v=S.meta&&S.meta.v;return v>0?v:META_DEF}
 function dimDe(mes){const[m,a]=String(mes||fm(hoje()).slice(3)).split('/').map(Number);return new Date(a,m,0).getDate()}
-function metaCustos(mes){const dim=dimDe(mes),fx=(S.fixos||[]).filter(x=>!x.var&&!x.tp&&!/^Imposto \d\d\/\d{4}$/.test((x.nome||'').trim())),f=sc=>r2(fx.filter(x=>(x.sc||'P')===sc).reduce((t,x)=>t+(x.valor||0),0)),fE=f('E'),fP=f('P'),lim=r2(limItens().reduce((t,x)=>t+x.L,0)),meu=S.mtMeu?(mes===fm(hoje()).slice(3)?r2((S.meuTotal||0)+Math.max(0,dim-new Date().getDate())*meuHoje()):(mes===S.mes?r2(S.meuTotal||0):r2(meuHoje()*dim))):(S.meuAtivo?r2(MD()*dim):0),fd=r2(FD()*dim);return{fE,fP,lim,meu,fd,tot:r2(fE+fP+lim+meu+fd),dim}}
+function metaCustos(mes){const dim=dimDe(mes),fx=(S.fixos||[]).filter(x=>!x.var&&!x.tp&&!/^Imposto \d\d\/\d{4}$/.test((x.nome||'').trim())),f=sc=>r2(fx.filter(x=>(x.sc||'P')===sc).reduce((t,x)=>t+(x.valor||0),0)),fE=f('E'),fP=f('P'),lim=r2(limItens().reduce((t,x)=>t+x.L,0)),meu=S.mtMeu?(mes===fm(hoje()).slice(3)?r2((S.meuTotal||0)+(Math.max(0,dim-new Date().getDate())+1-diaFr())*meuHoje()):(mes===S.mes?r2(S.meuTotal||0):r2(meuHoje()*dim))):(S.meuAtivo?r2(MD()*dim):0),fd=r2(FD()*dim);return{fE,fP,lim,meu,fd,tot:r2(fE+fP+lim+meu+fd),dim}}
 function gastosFora(){const ln=new Set(limItens().map(x=>x.n.trim().toLowerCase()));let g=0;limItens().forEach(x=>{g+=Math.max(0,catGasto(x.n)-x.L)});(S.vars||[]).forEach(x=>{if(x.fx)return;if(!ln.has((x.d||'').trim().toLowerCase()))g+=x.v||0});return r2(g)}
 function lcDe(x){return x.lc!=null?x.lc:r2(x.v-(x.imp!=null?x.imp:x.v*IP()/100)-(x.cu||0))}
 function metaCalc(mes){const cur=fm(hoje()).slice(3);mes=mes||cur;const M=metaV(),C=metaCustos(mes),en=(S.ent||[]).filter(x=>String(x.dt||'').slice(3)===mes&&!x.dev),br=r2(en.reduce((t,x)=>t+x.v,0)+(mes===cur?(S.fatAj||0):0)),lc=r2(en.reduce((t,x)=>t+lcDe(x),0)),rate=C.tot/M,cob=r2(Math.min(br,M)*rate),impMes=r2(en.reduce((t,x)=>t+(x.imp!=null?x.imp:r2(x.v*IP()/100)),0)),gx=gastosFora(),res=r2(lc-C.tot-gx),dim=C.dim,d=mes===cur?hoje().getDate():dim,parc=r2(C.tot/dim),hj=fm(hoje()),lcHoje=mes===cur?r2(en.filter(x=>x.dt===hj).reduce((t,x)=>t+lcDe(x),0)):0,diasF=mes===cur?d-1:dim,lcAnt=r2(lc-lcHoje),saldoDias=r2(lcAnt-parc*diasF),excHoje=mes===cur?r2(Math.max(0,lcHoje-parc)):0,livreMes=mes===cur?r2(saldoDias+excHoje-gx):res,df=mes===cur?r2(d-1+((n=>n.getHours()*60+n.getMinutes())(new Date()))/1440):dim,rho=br>0&&lc>0?lc/br:76.2/150,eqBr=r2((C.tot+gx)/rho),faltaEq=r2(Math.max(0,eqBr-br)),esp=r2(M*df/dim),dif=r2(br-esp),dias=r2(dif/(M/dim)),proj=r2(br/Math.max(df,1)*dim),falta=r2(Math.max(0,M-br)),rest=Math.max(0,Math.round((dim-df)*10)/10),porDia=r2(rest>=1?falta/rest:falta),pct=r2(br/M*100),cobPct=C.tot+gx>0?r2(lc/(C.tot+gx)*100):0;return{M,C,br,lc,impMes,rate,cob,gx,livreMes,res,parc,lcHoje,excHoje,saldoDias,diasF,dim,d,df,rho,eqBr,faltaEq,esp,dif,dias,proj,falta,rest,porDia,pct,cobPct,n:en.length}}
@@ -854,9 +854,13 @@ ${ln('Saldo a cobrir',sc,sc>0?'#B71C1C':'#1B5E20')}${cap(sc>0?'lucro que ainda f
 <hr style="border:0;border-top:1px solid #eee">${ln('Gasto (mês) — só informação',gT,'#888')}${cap('o que já saiu: fixos pagos + variáveis + anúncios restantes + saldo investimento.')}</div>`}
 
 /* anúncios dos clientes: cobrados no cartão da Empresa, 1x por dia (dias perdidos entram de uma vez) */
-function anuDia(){const h=hoje(),hi=iso(h);if(S.anuUlt===hi||!C.length)return 0;let st=new Date(h);if(S.anuUlt){st=fromIso(S.anuUlt);st.setDate(st.getDate()+1)}const lim=new Date(h);lim.setDate(lim.getDate()-62);if(st<lim)st=lim;let tot=0;
- for(const d=new Date(st);d<=h;d.setDate(d.getDate()+1))ativos().forEach(c=>{const f=pd(c.fim);if(f&&f>d)tot+=cdOf(c.plano)});
- metaCusta(tot);if(!S.metaP)S.cartaoCl=r2((S.cartaoCl||0)+tot);S.anuUlt=hi;return 1}
+/* v188 (dono 12/12): o anúncio de HOJE entra aos poucos, conforme as horas passam (a Meta cobra o cartão a cada R$ 200 ao longo do dia) — antes o dia inteiro entrava de manhã */
+const diaFr=()=>{const n=new Date();return Math.min(1,(n.getHours()*60+n.getMinutes())/1440)};
+function anuCus(d){let t=0;ativos().forEach(c=>{const f=pd(c.fim);if(f&&f>d)t+=cdOf(c.plano)});return t}
+function anuDia(){const h=hoje(),hi=iso(h);if(!C.length)return 0;let st=new Date(h);if(S.anuUlt){st=fromIso(S.anuUlt);st.setDate(st.getDate()+1)}if(st>h)return 0;const lim=new Date(h);lim.setDate(lim.getDate()-62);if(st<lim)st=lim;let tot=0;
+ for(const d=new Date(st);d<h;d.setDate(d.getDate()+1)){tot+=anuCus(d);if(S.anuHj&&S.anuHj.d===iso(d))tot-=S.anuHj.v||0}
+ const fr=diaFr(),q=r2(anuCus(h)*fr),pv=S.anuHj&&S.anuHj.d===hi?S.anuHj.v||0:0;tot=r2(tot+q-pv);S.anuHj={d:hi,v:q,f:fr};const y=new Date(h);y.setDate(y.getDate()-1);S.anuUlt=iso(y);
+ if(Math.abs(tot)<0.01)return 0;metaCusta(tot);if(!S.metaP)S.cartaoCl=r2((S.cartaoCl||0)+tot);return 1}
 function rmUpd(){$('#rm').hidden=true}
 setInterval(rmUpd,60000);
 /* ===== migração única: recalcula o mês atual pelo método por venda ===== */
@@ -2409,7 +2413,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=187;
+const VERSAO=188;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
