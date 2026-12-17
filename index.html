@@ -1549,22 +1549,23 @@ const vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo=
   let cl=null;try{cl=await tfx('esp_av_auto',{id:x.id,res:'aplicando…'})}catch(e){}
   if(!cl||!cl.ok){r.st='err';r.tx=cl&&cl.dup?'já tinha sido feito em outro aparelho':'sem conexão com o servidor: não fiz nada';if(cl&&cl.dup)r.st='ok';esJan(R,0);continue}
   (S.esA=S.esA||{})[x.id]=Date.now();Object.keys(S.esA).forEach(q=>{if(S.esA[q]<Date.now()-20*864e5)delete S.esA[q]});
+  const cv=()=>C.find(z=>nmEq(z.cliente,c.cliente))||c;   /* v196 (dono 17/12, Pizzaria 023150): a lista pode ser recarregada no meio (planilha mudou) → confere a ficha ATUAL, não a cópia antiga */
   let res='',bom=false;const cf=window.confirm,af=window.alert,MS=[];window.confirm=()=>false;window.alert=m=>{MS.push(String(m))};
   let nn='';try{if(tipo==='novo'){nn=esNovoNome(c);if(!nn)throw new Error('sem código para o novo anúncio');const pl_=ES_GL[Math.round(v)][0];esNovoReg(nn,v,pl_);
     const tk=await tfAdd({tipo:'ativacao',cli:nn,txt:'Criar o novo anúncio '+nn,passos:['Cadastrar na planilha com o nome '+nn+' (plano '+lp(pl_)+', começa hoje)','Criar a arte do novo anúncio (pedir ao cliente o que quer divulgar)','Ativar o anúncio no Meta','O anúncio atual ('+c.cliente.trim()+') continua como está'],ref:'novo:'+nn.toLowerCase()+':'+iso(new Date()),cs:'SIM'});
     bom=true;res='✔ novo anúncio '+nn+' registrado ('+ES_GL[Math.round(v)][1]+' '+brl(v)+')'+(tk===false?' · ⚠ a tarefa da consultora ficou na fila':' · tarefa enviada à consultora')}
-   else if(tipo==='baixa'){ficha(i);if($('#pe'))$('#pe').checked=false;window.ESNF=null;window.ESAUTO=1;try{await voltarF(i)}finally{window.ESAUTO=0}bom=!pend(c);res=bom?'✔ baixa automática feita ('+brl(v)+')':'⚠ não consegui dar a baixa: confira'}
+   else if(tipo==='baixa'){ficha(i);if($('#pe'))$('#pe').checked=false;window.ESNF=null;window.ESAUTO=1;try{await voltarF(i)}finally{window.ESAUTO=0}bom=!pend(cv());res=bom?'✔ baixa automática feita ('+brl(v)+')':'⚠ não consegui dar a baixa: confira'}
    else if(tipo==='parc'){const f=pd(c.fim),ini=f&&f>h?f:h,fim0=c.fim,e_=+x.esp||valor(pl),rs_=r2(e_-v),dv_=new Date(h);dv_.setDate(dv_.getDate()+2);ficha(i);$('#pl').value=pl;if($('#ds'))$('#ds').value='';if($('#ik'))$('#ik').checked=false;$('#pe').checked=true;if($('#dvw'))$('#dvw').hidden=false;$('#di').value=iso(ini);$('#dv').value=iso(dv_);
-    window.__pmAuto=1;window.__pmVal=brl(rs_);window.__esParcE=e_;window.TFSKIP=1;try{await renovar(i)}finally{window.TFSKIP=0;window.__pmAuto=0;window.__pmVal=null}bom=c.fim!==fim0;res=bom?'✔ '+(reat?'reativação':'renovação')+' em confiança: baixa de '+brl(v)+' · '+brl(rs_)+' em aberto · '+c.inicio+' até '+c.fim:'⚠ não consegui renovar em confiança: confira'}   /* v178de */
+    window.__pmAuto=1;window.__pmVal=brl(rs_);window.__esParcE=e_;window.TFSKIP=1;try{await renovar(i)}finally{window.TFSKIP=0;window.__pmAuto=0;window.__pmVal=null}bom=cv().fim!==fim0;res=bom?'✔ '+(reat?'reativação':'renovação')+' em confiança: baixa de '+brl(v)+' · '+brl(rs_)+' em aberto · '+cv().inicio+' até '+cv().fim:'⚠ não consegui renovar em confiança: confira'}   /* v178de */
    else{const f=pd(c.fim),ini=f&&f>h?f:h,fim0=c.fim;ficha(i);$('#pl').value=pl;if($('#ds'))$('#ds').value='';if($('#ik'))$('#ik').checked=false;$('#pe').checked=false;if($('#dvw'))$('#dvw').hidden=true;$('#di').value=iso(ini);
-    window.TFSKIP=1;try{await renovar(i)}finally{window.TFSKIP=0}bom=c.fim!==fim0;res=bom?'✔ '+(reat?'reativação':'renovação')+' '+ES_GL[Math.round(v)][1]+' automática feita ('+brl(v)+') · '+c.inicio+' até '+c.fim:'⚠ não consegui renovar: confira'}}
+    window.TFSKIP=1;try{await renovar(i)}finally{window.TFSKIP=0}bom=cv().fim!==fim0;res=bom?'✔ '+(reat?'reativação':'renovação')+' '+ES_GL[Math.round(v)][1]+' automática feita ('+brl(v)+') · '+cv().inicio+' até '+cv().fim:'⚠ não consegui renovar: confira'}}
   catch(e){res='⚠ erro: '+(e&&e.message||e)}finally{window.confirm=cf;window.alert=af;if(cur==='v3'){tela('v1');lista()}}
   if(!bom&&MS.length)res+=' ('+MS.join(' ').slice(0,120)+')';
-  if(bom){fez=1;espAdd((nn||c.cliente.trim())+' — '+res);try{await tfx('esp_conf_add',{id:x.id,cli:c.cliente.trim(),ph:ntFone(c),txt:esConfTx(tipo,c,reat,v)});res+=' · confirmação ao cliente na fila'}catch(e){res+=' · ⚠ não pus a confirmação ao cliente na fila'}
-   if(tipo==='baixa'&&window.ESNF){try{await tfx('esp_conf_add',{id:x.id+'nf',cli:c.cliente.trim(),ph:ntFone(c),txt:nfTxC(window.ESNF.f)});res+=' · pedido dos dados da nota na fila'}catch(e){res+=' · ⚠ não pus o pedido dos dados da nota na fila'}window.ESNF=null}}
+  if(bom){fez=1;espAdd((nn||c.cliente.trim())+' — '+res);try{await tfx('esp_conf_add',{id:x.id,cli:c.cliente.trim(),ph:ntFone(c),txt:esConfTx(tipo,cv(),reat,v)});res+=' · confirmação ao cliente na fila'}catch(e){res+=' · ⚠ não pus a confirmação ao cliente na fila'}
+   if(tipo==='baixa'&&window.ESNF){try{await tfx('esp_conf_add',{id:x.id+'nf',cli:c.cliente.trim(),ph:ntFone(cv()),txt:nfTxC(window.ESNF.f)});res+=' · pedido dos dados da nota na fila'}catch(e){res+=' · ⚠ não pus o pedido dos dados da nota na fila'}window.ESNF=null}}
   x.auto=Date.now()/1000;x.res=res;ESRES[x.id]=res;   /* v178bt: o resumo da abertura lê daqui (a lista do servidor pode chegar sem o resultado) */
  try{await tfx('esp_av_auto',{id:x.id,res,fim:1})}catch(e){}
-  esFala(bom?(tipo==='baixa'?'Baixa feita.':tipo==='parc'?'Renovado em confiança. Ficou '+esRs(r2((+x.esp||valor(pl))-v))+' em aberto.':tipo==='novo'?'Novo anúncio registrado e tarefa mandada para a consultora.':(reat?'Reativação feita':'Renovação feita')+', até '+c.fim+'. Confirmação do cliente na fila.'):'Não consegui fazer. Confira a ficha de '+esNm(c.cliente)+'.');
+  esFala(bom?(tipo==='baixa'?'Baixa feita.':tipo==='parc'?'Renovado em confiança. Ficou '+esRs(r2((+x.esp||valor(pl))-v))+' em aberto.':tipo==='novo'?'Novo anúncio registrado e tarefa mandada para a consultora.':(reat?'Reativação feita':'Renovação feita')+', até '+cv().fim+'. Confirmação do cliente na fila.'):'Não consegui fazer. Confira a ficha de '+esNm(c.cliente)+'.');
   r.st=bom?'ok':'err';r.tx=res.replace(/^[✔⚠] /,'');esJan(R,0)}}
  finally{ESRUN=0}
  if(fez)await save();ESJ.volta=()=>{if(eraNt)nt();else if(vt!=='v1')tela(vt)};esJan(R,1);try{bellUp()}catch(e){}}
@@ -2465,7 +2466,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=195;
+const VERSAO=196;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
