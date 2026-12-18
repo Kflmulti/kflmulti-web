@@ -1514,7 +1514,7 @@ function esEscolhe(p){if(ESESCJ)return;ESESCJ=1;try{window.vozFecha&&window.vozF
 function esEscOk(k){const p=window.__esesc,el=document.getElementById('esesc');if(el){el.hidden=true;el.style.display='none'}ESESCJ=0;window.__esesc=null;if(!p)return;
  ESESC[p.x.id]=k>=0?p.ir[k].c.cliente.trim():'__nao';if(k>=0)setTimeout(()=>{try{esAuto()}catch(e){}},300)}
 /* v191 (dono 14/12, Gás 069930): cliente com plano ATIVO paga o valor de um plano → o dono escolhe: renovar o anúncio atual ou criar um NOVO anúncio (mesmo final, 1º número 1, 2, …) */
-function esNovoNome(c){const k=cd6g(c.cliente);if(k.length!==6)return'';const b=String(c.cliente).trim().replace(/\s*\d{4,6}\s*$/,'').trim(),f5=k.slice(-5),usa=new Set((C||[]).map(o=>cd6g(o.cliente)).filter(q=>q.length===6&&q.slice(-5)===f5).map(q=>q[0]));
+function esNovoNome(c){const k=cd6g(c.cliente),cl=String(c.cel||'').replace(/\D/g,'');if(k.length!==6&&cl.length<10)return'';/* v210 (dono 18/12, Pizzaria 1905): código antigo de 4 dígitos → o novo anúncio vai para o modelo novo: 1 + 5 finais do celular principal */const b=String(c.cliente).trim().replace(/\s*\d{4,6}\s*$/,'').trim(),f5=k.length===6?k.slice(-5):cl.slice(-5),usa=new Set((C||[]).map(o=>cd6g(o.cliente)).filter(q=>q.length===6&&q.slice(-5)===f5).map(q=>q[0]));
  for(let d=1;d<=9;d++)if(!usa.has(String(d))&&!(S.esNovos||[]).some(n=>cd6g(n)===d+f5))return b+' '+d+f5;return''}
 function esNovoReg(nn,v,pl){const nf={data:fm(new Date()),cliente:nn,valor:brl(v),plano:pl,dias:dias(pl)};S.nf.push(nf);(S.nfMes=S.nfMes||[]).push(nf);S.totmes=r2((S.totmes||0)+v);const hh=hd();hh.ent=r2(hh.ent+v);
  credita(nn,v,'R',calcV('R',v,v,pl,0));(S.esNovos=S.esNovos||[]).push(nn);if(S.esNovos.length>50)S.esNovos.splice(0,S.esNovos.length-50)}
@@ -1522,7 +1522,7 @@ function esNovo(p){if(ESESCJ)return;ESESCJ=1;try{window.vozFecha&&window.vozFech
  el.hidden=false;el.style.display='flex';window.__esnov=p;
  el.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%"><h3 style="margin:0 0 4px">💳 Renovar ou anúncio novo?</h3><div style="color:#555;font-size:14px;margin-bottom:12px"><b>'+esc(c.cliente.trim())+'</b> pagou <b>'+brl(v)+'</b> e o plano atual ('+esc(c.plano||'')+') ainda está ativo até <b>'+esc(c.fim||'?')+'</b>.</div>'+
   '<button class="bt" style="width:100%;height:50px;background:#2E7D32" onclick="esNovOk(\'ren\')">RENOVAR O ANÚNCIO ATUAL<br><small>começa em '+esc(c.fim||'?')+'</small></button>'+
-  (nn?'<button class="bt" style="width:100%;height:50px;margin-top:10px;background:#1565C0" onclick="esNovOk(\'novo\')">CRIAR UM NOVO ANÚNCIO<br><small>'+esc(nn)+' · '+esc((ES_GL[Math.round(v)]||[])[1]||'')+' · o atual continua</small></button>':'<div style="color:#C62828;font-size:13px;margin-top:10px">Não consigo montar o código do novo anúncio (o código deste cliente não tem 6 números).</div>')+
+  (nn?'<button class="bt" style="width:100%;height:50px;margin-top:10px;background:#1565C0" onclick="esNovOk(\'novo\')">CRIAR UM NOVO ANÚNCIO<br><small>'+esc(nn)+' · '+esc((ES_GL[Math.round(v)]||[])[1]||'')+' · o atual continua</small></button>':'<div style="color:#C62828;font-size:13px;margin-top:10px">Não consigo montar o código do novo anúncio (o código deste cliente não tem 6 números e o celular principal não está cadastrado).</div>')+
   '<button class="bt" style="width:100%;height:46px;margin-top:10px;background:#777" onclick="esNovOk(\'__nao\')">AGORA NÃO</button></div>';
  esFala(esNm(c.cliente)+' pagou '+esRs(v)+' com o plano ainda ativo. Renovar o anúncio atual ou criar um novo?')}
 function esNovOk(k){const p=window.__esnov,el=document.getElementById('esesc');if(el){el.hidden=true;el.style.display='none'}ESESCJ=0;window.__esnov=null;if(!p)return;ESNOV[p.x.id]=k;if(k!=='__nao')setTimeout(()=>{try{esAuto()}catch(e){}},300)}
@@ -2471,7 +2471,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=209;
+const VERSAO=210;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
