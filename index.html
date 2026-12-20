@@ -1008,13 +1008,14 @@ function nfFilaResumo(fim){const q=NFQ;if(!q||!window.vozFala)return;if(fim!==1&
  window.vozFala(m)}
 /* v158 (dono 06/12): queda de conexão na fila — espera 5 s, 15 s e 30 s e tenta de novo antes de parar */
 async function nfTenta(q,fase,f){const W=[5000,15000,30000];for(let k=0;;k++){try{return await f()}catch(e){if(e.message=='login'||e.srv||k>=W.length)throw e;q.atual=(q.atual||'').split(' · ')[0]+' · conexão caiu: '+fase+' em '+W[k]/1000+' s (tentativa '+(k+2)+' de 4)';try{nfFilaDraw()}catch(_){}await new Promise(r=>setTimeout(r,W[k]))}}}
-const nfFilaGo=(f=>async()=>{try{await f()}catch(e){if(e.message!='login')alert('Erro: '+e.message)}})(async()=>{if(NFQ&&NFQ.on)return;await nfLoad();const HM=NFP.modo=='homologacao',itens=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).map(x=>({linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor,k:nfK(x)}));
- if(!itens.length){toast('Nada para emitir');return nfv()}
- const q=NFQ={on:true,stop:false,hm:HM,itens,i:0,atual:'',ok:[],err:[],pul:[],mudo:false,voz:!!window.__nfVoz};window.__nfVoz=0;if(cur!=='v6')tela('v6');window.vozCala&&window.vozCala();nfFal('Começando a emissão de '+itens.length+' nota'+(itens.length==1?'':'s')+(HM?', em teste':'')+'.');let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+const nfFilaGo=(f=>async(p)=>{try{await f(p)}catch(e){if(NFQ)NFQ.on=false;if(e.message!='login')alert('Erro: '+e.message)}})(async(PRV)=>{if(NFQ&&NFQ.on)return;if(PRV&&PRV.ult){const u=PRV.ult;PRV.ult=null;try{const c=await nfx('consultar',{item:u});if(c&&c.em&&c.em.status=='ok')PRV.ok.push({c:u.cliente,n:c.em.numero||'?',v:nfV(u),av:'',cep:''})}catch(e){}}/* v215: a nota que estava saindo na queda é conferida no sistema nacional antes de recomeçar (nunca duplica) */if(PRV){try{await nfLoad()}catch(e){if(e.message=='login')throw e;return nfRecomeca(PRV)}}else await nfLoad();const HM=NFP.modo=='homologacao',itens=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).map(x=>({linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor,k:nfK(x)}));
+ if(!itens.length){if(PRV){NFQ=PRV;PRV.on=false;PRV.atual='';nfBanner();nfFilaDraw();nfFilaResumo(1);if(PRV.voz&&window.vozPergunta)window.vozPergunta();toast(PRV.ok.length+' nota(s) emitida(s)'+(PRV.err.length?' · '+PRV.err.length+' com problema':''));return}toast('Nada para emitir');return nfv()}
+ const q=NFQ=PRV?Object.assign(PRV,{on:true,stop:false,hm:HM,itens,i:0,atual:'',reco:'',ult:null,ok0:PRV.ok.length}):{on:true,stop:false,hm:HM,itens,i:0,atual:'',ok:[],err:[],pul:[],mudo:false,voz:!!window.__nfVoz,reco:'',ult:null,ok0:0,rec:0};window.__nfVoz=0;if(cur!=='v6')tela('v6');window.vozCala&&window.vozCala();PRV||nfFal('Começando a emissão de '+itens.length+' nota'+(itens.length==1?'':'s')+(HM?', em teste':'')+'.');let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
  let seg=0;const fz=f=>{q.fase=f;q.t0=Date.now()};q.lf=Date.now();
- const wd=setInterval(()=>{if(NFQ!==q||!q.on){clearInterval(wd);return}if(q.mudo||!window.vozFala)return;const T=window.speechSynthesis;if(T&&(T.speaking||T.pending)){q.lf=Date.now();return}if(Date.now()-q.lf>=5000){const s=Math.round((Date.now()-q.t0)/1000);q.lf=Date.now();window.vozFala('Ainda '+(q.fase||'processando')+(s>=10?', '+s+' segundos':'')+'.')}},1000);
+ const wd=setInterval(()=>{if(NFQ!==q||!q.on||q.pausa){clearInterval(wd);return}if(q.mudo||!window.vozFala)return;const T=window.speechSynthesis;if(T&&(T.speaking||T.pending)){q.lf=Date.now();return}if(Date.now()-q.lf>=5000){const s=Math.round((Date.now()-q.t0)/1000);q.lf=Date.now();window.vozFala('Ainda '+(q.fase||'processando')+(s>=10?', '+s+' segundos':'')+'.')}},1000);
  for(let i=0;i<itens.length&&!q.stop;i++){q.i=i;const it=itens[i];q.atual=it.cliente+' — '+it.valor;nfFilaDraw();fz('atualizando a lista de notas');
-  if(i>0){try{await nfTenta(q,'atualizando a lista',()=>nfLoad())}catch(e){q.err.push({c:it.cliente,m:'Perdi a conexão antes desta nota (tentei 4 vezes). A fila parou.'});break}}
+  if(q.ok.length-q.ok0>=NF_LOTE){q.reco='lote';break}   /* v215 (dono 19/12): a cada 10 notas, nova lista de emissão com conexão nova */
+  if(i>0){try{await nfLoad()}catch(e){if(e.message=='login')throw e;q.reco='queda';break}}   /* v215: caiu = recomeça do zero (sem insistir 4 vezes) */
   const x=NFP.linhas.find(y=>nfK(y)==it.k);
   if(!x||nfF(x)){q.pul.push({c:it.cliente,m:'já estava emitida'});nfFal(`Nota ${i+1} de ${itens.length}, ${it.cliente.replace(/\d{4,}/,'')}, pulada: já estava emitida.`);continue}
   if(x.em&&x.em.status=='incerto'){q.pul.push({c:it.cliente,m:'resultado incerto — use CONSULTAR'});nfFal(`Nota ${i+1}, ${it.cliente.replace(/\d{4,}/,'')}, pulada: resultado incerto.`);continue}
@@ -1023,14 +1024,12 @@ const nfFilaGo=(f=>async()=>{try{await f()}catch(e){if(e.message!='login')alert(
   const semid=s.k=='lib';let r;nfFal(`Emitindo ${nfCl(x.cliente)}.`);fz('aguardando o portal para a nota '+(i+1));
   try{r=await nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid}})}
   catch(e){if(e.message=='login')throw e;if(e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(nfProb(x.cliente,e.message));continue}/* v162 (dono 07/12): o servidor respondeu com erro (ex.: CEP) — mostra o erro verdadeiro e a fila segue */
-   /* v158 (dono 06/12): a conexão caiu — espera e CONSULTA antes de tentar de novo (nunca duplica) */
-   try{const c=await nfTenta(q,'conferindo a nota '+(i+1)+' depois da queda',()=>nfx('consultar',{item:{linha:x.linha,data:x.data,cliente:x.cliente}}));
-    if(c&&c.em&&c.em.status=='ok')r={ok:1,em:c.em};else r=await nfTenta(q,'emitindo de novo a nota '+(i+1),()=>nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid}}))}
-   catch(e2){if(e2&&e2.srv){q.err.push({c:x.cliente,m:e2.message});nfFal(nfProb(x.cliente,e2.message));continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor depois de 4 tentativas ('+(e2&&e2.message||e2)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}
+   /* v215 (dono 19/12): a conexão caiu — não insiste: recomeça a fila com conexão nova; a nota que estava saindo é CONSULTADA antes (nunca duplica) */
+   q.ult={linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor};q.reco='queda';break}
   if(r&&r.confirmar){const cf=r.confirmar,cepEsc=(cf.opcoes&&cf.opcoes.length?cf.opcoes[0].cep:cf.cep)||'';
    if(cepEsc){fz('corrigindo o CEP da nota '+(i+1));
     try{r=await nfx('emitir',{item:{linha:x.linha,data:x.data,cliente:x.cliente,semid,cepOk:cepEsc}})}
-    catch(e){if(e&&e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(nfProb(x.cliente,e.message));continue}q.err.push({c:x.cliente,m:'Sem resposta do servidor ('+(e&&e.message||e)+'). A fila PAROU para não duplicar — use CONSULTAR nesta nota.'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}: o servidor não respondeu. A fila parou. Confira esta nota com consultar.`);break}}}
+    catch(e){if(e.message=='login')throw e;if(e&&e.srv){q.err.push({c:x.cliente,m:e.message});nfFal(nfProb(x.cliente,e.message));continue}q.ult={linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor};q.reco='queda';break}}}
   if(r&&r.ok){seg=0;const av0=(r.em&&r.em.aviso)||'',mc=av0.match(/O CEP \d[\s\S]*$/),cepT=mc?mc[0].trim():'',outro=(mc?av0.slice(0,mc.index):av0).trim(),nm=x.cliente.replace(/\d{4,}/,'').trim(),nn=(r.em&&r.em.numero)||'?';
    q.ok.push({c:x.cliente,n:nn,v,av:outro,cep:cepT});
    const cepF=!cepT?'':/Não consegui corrigir/.test(cepT)?' O CEP continha um erro, mas não consegui corrigir o cadastro. Corrija à mão.':/teste/.test(cepT)?' O CEP continha um erro; em teste, o cadastro não foi alterado.':' O CEP continha um erro, mas já corrigi.';
@@ -1038,8 +1037,19 @@ const nfFilaGo=(f=>async()=>{try{await f()}catch(e){if(e.message!='login')alert(
   else if(r&&r.confirmar){q.pul.push({c:x.cliente,m:'CEP precisa da sua escolha — emita esta pelo botão da nota'});nfFal(`Nota ${i+1}, ${x.cliente.replace(/\d{4,}/,'')}, pulada: o CEP precisa da sua escolha.`)}
   else{seg++;q.err.push({c:x.cliente,m:(r&&r.em&&r.em.erro)||(r&&r.erro)||'não foi emitida'});nfFal(nfProb(x.cliente,q.err[q.err.length-1].m));if(seg>=3){q.err.push({c:'—',m:'3 erros seguidos: a fila parou para você verificar.'});break}}
   nfFilaDraw()}
+ if(q.reco&&!q.stop){try{wl&&wl.release()}catch(e){}q.on=false;return nfRecomeca(q)}   /* v215 */
  if(q.stop)q.pul.push({c:'—',m:'você parou a fila; as demais continuam na lista'});
  fz('atualizando a lista de notas');try{await nfLoad()}catch(e){}q.on=false;try{wl&&wl.release()}catch(e){}nfBanner();nfFilaDraw();nfFilaResumo(1);if(q.voz&&window.vozPergunta)window.vozPergunta();toast(q.ok.length+' nota(s) emitida(s)'+(q.err.length?' · '+q.err.length+' com problema':''))});
+const NF_LOTE=10,NF_PAUSA=60;
+async function nfRecomeca(q){   /* v215 (dono 19/12): fila parada (lote de 10 ou queda) → 1 min → nova lista do servidor do zero, continua de onde parou */
+ const novas=q.ok.length-q.ok0;q.rec=novas>0?0:(q.rec||0)+1;
+ if(q.rec>=3){q.err.push({c:'—',m:'Recomecei 3 vezes seguidas sem conseguir emitir nenhuma nota: o servidor parece fora do ar. A fila parou — tente mais tarde.'});nfFal('Recomecei três vezes e não consegui emitir. A fila parou. Tente mais tarde.');q.on=false;try{await nfLoad()}catch(e){}nfBanner();nfFilaDraw();nfFilaResumo(1);return}
+ q.on=true;q.pausa=1;nfFal('Organizando dados para nova lista de emissão.');
+ for(let s=NF_PAUSA;s>0&&!q.stop;s--){q.atual='⏳ Organizando dados para nova lista de emissão — '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');try{nfFilaDraw()}catch(e){}await new Promise(r=>setTimeout(r,1000))}
+ q.pausa=0;q.on=false;
+ if(q.stop){q.pul.push({c:'—',m:'você parou a fila; as demais continuam na lista'});try{await nfLoad()}catch(e){}nfBanner();nfFilaDraw();nfFilaResumo(1);return}
+ try{await nfFilaGo(q)}catch(e){}
+}
 const nfCons=run(async i=>{const x=NFP.linhas[i];if(!x)return;const r=await nfx('consultar',{item:{linha:x.linha,data:x.data,cliente:x.cliente}});
  if(r.em&&r.em.status=='ok')toast('A nota existe: nº '+(r.em.numero||'?')+' ✔');else alert('O sistema nacional não tem essa nota.\n'+(r.em&&r.em.erro||'')+'\n\nPode emitir de novo.');await nfLoad();nfv()});
 const nfNum=run(async i=>{const x=NFP.linhas[i];if(!x)return;const r=await pm('Número da NF emitida para '+x.cliente+' ('+x.data+'):');if(r===null)return;const n=r.trim();if(!/^[0-9A-Za-z./-]{1,20}$/.test(n))return alert('Número inválido.');
@@ -2475,7 +2485,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=214;
+const VERSAO=215;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
