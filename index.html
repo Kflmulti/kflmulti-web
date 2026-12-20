@@ -886,13 +886,15 @@ ${ln('Esperado até agora (dia '+m.d+' de '+m.dim+')',m.esp)}${ln(adi?'✅ Adian
 ${ln('Projeção do mês (no ritmo atual)',m.proj,m.proj>=m.M?'#2E7D32':'#E65100')}${ln('Falta para a meta',m.falta,'#c00')}${cap(m.rest>=1?brl(m.porDia)+' por dia nos '+m.rest.toLocaleString('pt-BR')+' dia(s) restantes':'último dia do mês')}${ln('Falta para empatar os custos',m.faltaEq,m.faltaEq>0?'#c00':'#1B5E20')}${cap(m.faltaEq>0?'faltam '+brl(-m.resT)+' de lucro (líquido) para cobrir '+brl(m.custT)+': custos do mês'+(m.resv?' + recesso '+brl(m.resv):''):'custos do mês'+(m.resv?' e recesso':'')+' cobertos ('+brl(m.custT)+')')}
 <div class="lvx">${ok?(()=>{const g=podeGastar(m),pode=g.v>0,ln_=(a,b)=>`<div class="lvl"><span>${a}</span><b>${b}</b></div>`,fv=v=>brl(r2(v/m.rho));const mt=dispMotivo(m,g),R='#E53935',V='#00E676',A='#FFB300',st_=g.v>=0?0:g.comR>=0?1:2,cor=[V,A,R][st_],sn=x=>(x<0?'− ':'+ ')+brl(Math.abs(x)).replace('-',''),t0=hoje(),pm_=new Date(t0.getFullYear(),t0.getMonth()+1,1),d10=fm(new Date(pm_.getFullYear(),pm_.getMonth(),10)).slice(0,5),
  tit=['✅ DISPONÍVEL','🛡 COBERTO PELA RESERVA','🔴 NEGATIVO'][st_],
- fr=['Sobra depois de pagar o mês.','Não invista '+brl(g.cobre)+' da reserva.',g.comRI>=0?'Só fecha usando a guia do Simples até '+d10+'.':'Nem com a guia do Simples fecha.'][st_],
+ fr=['','',g.comRI>=0?'Só fecha usando a guia do Simples até '+d10+'.':'Nem com a guia do Simples fecha.'][st_],
  lr=(a,b,c)=>`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>${a}</span><b style="white-space:nowrap;color:${c||'inherit'}">${b}</b></div>`;
  return `<div class="lvt lvd pos" style="border-color:${cor};background:${['','#3a2e10','#3b1414'][st_]}"><small style="color:${cor}">${tit}</small><b style="color:${cor}">${g.v<0?'− '+brl(-g.v):brl(g.v)}</b><i style="color:${cor}">${fr}</i>
  <div style="text-align:left;font-style:normal;font-size:15px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)">
- ${lr('🛡 Reserva',brl(g.res))}
- ${lr('Com a reserva',sn(g.comR),g.comR<0?R:V)}
- ${lr('🧾 Guia do Simples (até '+d10+')',brl(g.impE))}
+ ${lr('🛡 Reserva do investimento',brl(g.res))}
+ ${lr('&nbsp;&nbsp;usando para cobrir',brl(g.cobre),g.cobre>0?A:'')}
+ ${lr('&nbsp;&nbsp;sobra na reserva',sn(g.comR),g.comR<0?R:V)}
+ ${lr('🧾 Reserva da guia do Simples',brl(g.impE))}
+ ${lr('&nbsp;&nbsp;pode usar até',d10)}
  </div></div><details class="lvc"><summary>Ver a conta</summary>${ln_('Saldo da empresa − cartão',brl(r2(g.salE-g.carE)))}${ln_('Saldo pessoal − cartão',brl(r2(g.salP-g.carP)))}${ln_('= Dinheiro hoje',brl(g.cx))}${ln_('− Reserva (separado para investimento)',brl(g.res))}${ln_('− Contas fixas do mês ainda não pagas',brl(g.fix))}${ln_('− Limites das variáveis que faltam usar',brl(g.lim))}${ln_('− Anúncios dos clientes que faltam',brl(g.cr))}${ln_('− Imposto das vendas do mês (guia do Simples)',brl(g.imp))}${g.impA?ln_('− Guia do Simples do mês passado (não paga)',brl(g.impA)):''}${g.meu?ln_('− Meu anúncio até o fim do mês',brl(g.meu)):''}${g.fd?ln_('− Fundo até o fim do mês',brl(g.fd)):''}${ln_('= Disponível',brl(g.v))}</details>`})():btn('DEFINIR LIVRE INICIAL','#1B5E20','lvDef()')}</div>
 ${m.resT>=0?ln('Lucro após os custos',m.resT,'#1B5E20'):''}
 <hr style="border:0;border-top:1px solid #eee"><div style="color:#555;font-size:14px">Custos do mês</div>${ln('Fixos da empresa',C.fE)}${ln('Fixos pessoais',C.fP)}${ln('Limites das variáveis',C.lim)}${ln('Meu anúncio',C.meu)}${ln('Fundo',C.fd)}${ln('Total de custos',C.tot,'#c00')}${cap('cobertos até agora: '+m.cobPct.toLocaleString('pt-BR')+'% (lucro das vendas ÷ custos)'+(m.gx>0?' · gastos fora do limite ('+brl(m.gx)+') saem do livre':''))}
@@ -2500,7 +2502,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=221;
+const VERSAO=222;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
