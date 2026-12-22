@@ -2375,6 +2375,8 @@ function ntItens(hh){const h=hoje(),K=iso(h),H=hh==null?new Date().getHours():hh
   const dd=Math.round((h-pz)/864e5);
   if(dd===-1)add('a',x.cli,c,fm(pz).slice(0,5));
   if(dd===0){add('b',x.cli,c,'');add('f',x.cli,c,'')}});
+ /* v235 (dono 22/12, Internet 047127: NOVO com R$ 100 vencendo 23/12 e sem a cobrança das 20h): cliente NOVO na planilha com os R$ 100 em aberto e sem entrada N aberta (pagou a entrada há mais tempo) → cobrança pela data da planilha */
+ C.forEach(c=>{if(!pend(c)||!/^NOVO/i.test(String(c.situacao||'').trim()))return;const k_=codCli(c.cliente);if(L.some(q=>nmEq(q.cli,c.cliente)||(k_&&codCli(q.cli)===k_)))return;if((S.ent||[]).some(x=>x.k==='N'&&!x.done&&!x.pg&&(nmEq(x.cli,c.cliente)||(k_&&codCli(x.cli)===k_))))return;const dp=pd(c.datapg);if(!dp||isNaN(dp))return;const dd=Math.round((h-dp)/864e5);if(dd===-1)add('a',c.cliente,c,fm(dp).slice(0,5));if(dd===0){add('b',c.cliente,c,'');add('f',c.cliente,c,'')}});
  ativos().forEach(c=>{const d=pd(c.fim);if(d&&d.getTime()===h.getTime()){add('c',c.cliente,c,'');add('d',c.cliente,c,'')}});
  /* v151: cliente da base com PAGAMENTO EM CONFIANÇA (valor em aberto na planilha que não é o R$ 100 do cliente novo): 10h e 20h, só no dia do vencimento */
  C.forEach(c=>{if(!pend(c))return;const dp=pd(c.datapg);if(!dp||isNaN(dp)||dp.getTime()!==h.getTime())return;if(/^NOVO/i.test(String(c.situacao||'').trim()))return;const cd6=n=>(String(n||'').match(/(\d{4,6})\s*$/)||[])[1]||'',cc6=cd6(c.cliente);if((S.ent||[]).some(x=>x.k==='N'&&!x.done&&(nmEq(x.cli,c.cliente)||(cc6&&cd6(x.cli)===cc6))))return;/* v152: cliente novo (situação NOVO ou entrada N aberta com o mesmo código) fica só com a cobrança dos R$ 100 */const v=num(c.pg);if(!(v>0))return;add('g',c.cliente,c,brl(v));add('h',c.cliente,c,brl(v))});
@@ -2523,7 +2525,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=234;
+const VERSAO=235;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
