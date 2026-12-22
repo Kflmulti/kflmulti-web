@@ -231,6 +231,15 @@ const soft=d=>{ns=Math.max(0,ns+d);$('#so').hidden=!ns};
    Cliente que já tem entrada (N) ou plano lançado nos últimos 90 dias com o MESMO código não ganha entrada nova ao aparecer na planilha. */
 const codCli=n=>((String(n||'').match(/\b(\d{4,6})\b/)||[])[1]||'');
 function jaEntrou(nome){const k=codCli(nome);if(!k)return false;const lim=Date.now()-90*864e5;return (S.ent||[]).some(e=>(e.k==='N'||e.k==='R'||e.k==='P')&&!e.dev&&(e.ts||0)>=lim&&codCli(e.cli)===k)}
+/* v234 (dono 21/12): os R$ 150 que a Pizzaria 1905 pagou em 18/12 eram da cliente que ele indicou (+55 91 8155-1076), não de um 2º anúncio dele.
+   'Pizzaria 130942' vira cadastro pago dessa cliente (plano Gold inteiro, sem crédito novo no caixa: o dinheiro já entrou em 18/12) e a tarefa antiga sai. Roda uma vez. */
+async function m234(){if(!S||!S.mes||S.m234||window.__m234)return;window.__m234=1;if(!(S.ent||[]).some(e=>e.cli==='Pizzaria 130942'))return;
+ try{const j=await tfx('pago_add',{tel:'91981551076',nome:'Pizzaria',tot:1,plano:'GOLD',forca:1,obs:'Pagou R$ 150 em 18/12 pela conversa da Pizzaria 1905 (indicação dele)'});const id=j.novo,r=(j.pg||[]).find(x=>x.id===id);if(!id||!r)throw new Error('sem cadastro');
+  const g=pgS();g.lan[id]=Date.now();const nn=r.nome;
+  (S.ent||[]).forEach(e=>{if(e.cli==='Pizzaria 130942'){e.cli=nn;e.pid=id;e.pg=1}});[S.nf,S.nfMes].forEach(L=>(L||[]).forEach(n=>{if(n.cliente==='Pizzaria 130942')n.cliente=nn}));S.esNovos=(S.esNovos||[]).filter(n=>n!=='Pizzaria 130942');
+  try{await tfx('delref',{refs:['novo:pizzaria 130942:2026-12-18']})}catch(e){}
+  S.m234=nn;save();window.__m234=0;toast('✔ Pizzaria 130942 virou '+nn+' (cliente indicada pela Pizzaria 1905) em Clientes pagos')}catch(e){console.log('m234',e)}}
+[4000,15000,40000].forEach(t=>setTimeout(()=>{try{m234()}catch(e){}},t));
 function setC(L){C=L;try{if(L&&L.length&&!window.__esC1){window.__esC1=1;setTimeout(()=>{try{esAuto()}catch(e){}},800)}}catch(e){}   /* v178bo: confere os comprovantes assim que a lista carrega */
 try{localStorage.setItem(CK,JSON.stringify(L))}catch(e){}
  if(C.length){if(S.cache&&S.cache.length){const old=new Set(S.cache);C.forEach(c=>{if(!old.has(c.cliente)&&!S.novos.includes(c.cliente)){if(pgAdC(c)){pgLink(c);return}S.novos.push(c.cliente);addU(S.novmes=S.novmes||[],c.cliente);hd().nov++;if(ok(c))pgLink(c)   /* v233 (dono 21/12): a entrada de R$ 50 entra no caixa SÓ quando o cliente paga (comprovante/Clientes pagos); ir para a planilha não lança dinheiro */}})}S.cache=C.map(c=>c.cliente);const h=hd(),t=hoje().getTime();h.atv=ativos().length;h.ven=Math.max(h.ven||0,ativos().filter(c=>{const d=pd(c.fim);return d&&d.getTime()===t}).length);anuDia();save()}lista();rmUpd();try{bellUp()}catch(e){}}
@@ -2514,7 +2523,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=233;
+const VERSAO=234;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
