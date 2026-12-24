@@ -2358,7 +2358,7 @@ const mtSugOk=run(async()=>{const Z=mtSgX,M=mtS();if(!Z||Z.sel.length!==10)retur
 const PIXK=()=>String(S.pix||'37210959000161');
 const PIXF=()=>{const d=PIXK().replace(/\D/g,'');return d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):d};
 const NTT={a:{h:20,ic:'🌙',t:'Véspera do prazo dos R$ 100'},b:{h:10,ic:'⏰',t:'Cobrar os R$ 100'},c:{h:9,ic:'🔄',t:'Plano vence hoje — renovação'},d:{h:20,ic:'🌙',t:'Lembrete de pagamento da renovação'},e:{h:20,ic:'🧾',t:'Último dia do mês — dados da nota fiscal'},f:{h:14,ic:'📈',t:'Não pagou os R$ 100 até 12h'},g:{h:10,ic:'🤝',t:'Pagamento em confiança vence hoje'},h:{h:20,ic:'🤝',t:'Lembrete do pagamento em confiança'}};
-const ntTx=(t,dia)=>{const H='🔔 *Mensagem automática do sistema KFLMULTI*\n\n',P='\n\n*Chave Pix (CNPJ):*\n'+PIXF()+'\n*Empresa:* KFLMULTI';
+const ntTx=(t,dia)=>{const H=''/* v237 (dono 23/12, aviso de spam do WhatsApp): sem o cabeçalho de mensagem automática; o espectador varia o texto (10 versões) */,P='\n\n*Chave Pix (CNPJ):*\n'+PIXF()+'\n*Empresa:* KFLMULTI';
  if(t==='a')return H+'Olá! Passando para lembrar que o seu plano de panfletagem online tem o prazo de pagamento do restante (R$ 100,00) até amanhã, '+dia+', às 12h. Pagando dentro do prazo, o seu anúncio segue ativo por todos os 7 dias, sem interrupção.\n\n*Se quiser, pode pagar já agora: assim que enviar o comprovante, damos a baixa na hora e você fica tranquilo(a) amanhã.* 😊'+P+'\n\nSe tiver qualquer dúvida, é só responder esta mensagem.';
  if(t==='b')return H+'Olá! Ainda não identificamos o pagamento dos R$ 100,00 restantes do seu plano. *O prazo vai até as 12h de hoje; depois disso o anúncio é pausado.*'+P+'\n\nAssim que pagar, é só enviar o comprovante por aqui que liberamos na hora. Qualquer dúvida, estamos à disposição! 🙌';
  if(t==='c')return H+'Olá! O seu plano vence hoje. Gostaria de saber se você vai renovar, manter o mesmo plano ou mudar. Este contato é para o seu anúncio não ser pausado, porque a pausa atrapalha o aprendizado do algoritmo e piora os resultados. Confirma por gentileza para fazermos a configuração da renovação. 🚀';
@@ -2527,7 +2527,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=236;
+const VERSAO=237;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
