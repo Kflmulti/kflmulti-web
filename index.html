@@ -87,7 +87,25 @@ try{W(window,'matchMedia','matchMedia');W(window,'open','window.open');W(window,
 var nf=0;try{var F0=window.fetch;window.fetch=function(u){if(nf++<15)L('fetch '+String(u&&u.url||u).slice(0,80));return F0.apply(this,arguments)}}catch(e){}
 addEventListener('error',function(e){L('erro JS: '+(e.message||'')+' @'+(e.lineno||''))});
 addEventListener('DOMContentLoaded',function(){L('DOM pronto')});addEventListener('load',function(){L('load completo')});
-setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>(()=>{const M=()=>{try{return localStorage.getItem('kfl_tema')||'a'}catch(e){return 'a'}},A=()=>{const m=M(),d=m==='e'||(m==='a'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'d':'l';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#000000':'#512BD4'};window.temaAp=A;A();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',A)}catch(e){}})()</script></head><body><div id="fdb" hidden style="position:fixed;inset:0;z-index:100000;background:#F5F7FB;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><div style="font-size:44px">🌙</div><h2 id="fdt" style="margin:8px 0">Dia anterior sem finalizar</h2><div id="fdx" style="font-size:16px;line-height:1.5;color:#444;max-width:340px"></div><button id="fdbt" class="bg" style="background:#2E7D32;max-width:340px;margin-top:22px" onclick="fdIr()">FINALIZAR DIA</button></div><span id="bd" onclick="flush()"></span><main>
+setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>/* v242: reconhecimento de voz pelo Android (o WebView não tem o do Chrome) */
+(function(){var B=window.KFLAPK;if(!B||!B.ouvir)return;var N=0,R={},ERR={1:'network',2:'network',3:'audio-capture',4:'network',5:'aborted',6:'no-speech',7:'no-speech',8:'aborted',9:'not-allowed',11:'network',12:'language-not-supported',13:'language-not-supported'};
+function ev(o,n,e){try{if(typeof o['on'+n]==='function')o['on'+n](e)}catch(x){setTimeout(function(){throw x})}try{(o._l[n]||[]).forEach(function(f){f.call(o,e)})}catch(x){}}
+function res(o,arr,fin){var alt=arr.map(function(t,i){return{transcript:t,confidence:i?0.5:0.9}});alt.isFinal=fin;alt.item=function(i){return alt[i]};
+ var L=o._fin.slice();if(fin)o._fin.push(alt);L.push(alt);L.item=function(i){return L[i]};return{results:L,resultIndex:L.length-1}}
+function SR(){this.lang='pt-BR';this.continuous=false;this.interimResults=false;this.maxAlternatives=1;this._l={};this._fin=[];this._on=0}
+SR.prototype.addEventListener=function(n,f){(this._l[n]=this._l[n]||[]).push(f)};SR.prototype.removeEventListener=function(n,f){this._l[n]=(this._l[n]||[]).filter(function(g){return g!==f})};
+SR.prototype._vai=function(){var id=++N;R[id]=this;this._id=id;B.ouvir(id,String(this.lang||'pt-BR'),!!this.interimResults,+this.maxAlternatives||1)};
+SR.prototype.start=function(){if(this._on)throw new DOMException('já ouvindo','InvalidStateError');this._on=1;this._para=0;this._ini=0;this._fin=[];this._vai()};
+SR.prototype.stop=function(){if(!this._on)return;this._para=1;B.pararVoz(1)};SR.prototype.abort=function(){if(!this._on)return;this._para=1;B.pararVoz(2)};
+window.__apkSR=function(id,t,d){var o=R[id];if(!o)return;
+ if(t==='start'){if(!o._ini){o._ini=1;ev(o,'start',{});ev(o,'audiostart',{})}}
+ else if(t==='speechstart'){ev(o,'soundstart',{});ev(o,'speechstart',{})}
+ else if(t==='partial'){if(o.interimResults&&d&&d.length)ev(o,'result',res(o,d,false))}
+ else if(t==='result'){if(d&&d.length)ev(o,'result',res(o,d,true));else ev(o,'nomatch',{})}
+ else if(t==='error'){var e=ERR[d]||'aborted';o._erro=e;if(o.continuous&&!o._para&&(e==='no-speech'))return;ev(o,'error',{error:e,message:'código '+d})}
+ else if(t==='end'){delete R[id];if(o.continuous&&!o._para&&o._on&&(!o._erro||o._erro==='no-speech')){o._erro=0;o._vai();return}
+   o._on=0;o._erro=0;ev(o,'audioend',{});ev(o,'end',{})}};
+window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script><script>(()=>{const M=()=>{try{return localStorage.getItem('kfl_tema')||'a'}catch(e){return 'a'}},A=()=>{const m=M(),d=m==='e'||(m==='a'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'d':'l';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#000000':'#512BD4'};window.temaAp=A;A();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',A)}catch(e){}})()</script></head><body><div id="fdb" hidden style="position:fixed;inset:0;z-index:100000;background:#F5F7FB;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><div style="font-size:44px">🌙</div><h2 id="fdt" style="margin:8px 0">Dia anterior sem finalizar</h2><div id="fdx" style="font-size:16px;line-height:1.5;color:#444;max-width:340px"></div><button id="fdbt" class="bg" style="background:#2E7D32;max-width:340px;margin-top:22px" onclick="fdIr()">FINALIZAR DIA</button></div><span id="bd" onclick="flush()"></span><main>
 <div id="login" hidden><h3>KFLMULTI</h3><input id="pw" type="password" placeholder="Senha"><label style="display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 8px;color:#444"><input type="checkbox" id="lg" checked style="width:20px;height:20px;margin:0"> Manter conectado neste aparelho</label><button class="bg" id="bl" style="background:#1976D2">ENTRAR</button></div>
 <div id="v1" hidden>
  <div id="rm" hidden onclick="edSaldos()">🔔 Atualize o saldo de hoje</div>
@@ -2541,7 +2559,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=241;
+const VERSAO=242;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
