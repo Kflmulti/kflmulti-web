@@ -1537,7 +1537,7 @@ function esJanFicha(k){const r=ESJ&&ESJ.L[k];ESJ.volta=null;esJanFecha();if(r){c
 const dm5=s=>String(s||'').slice(0,5);
 /* v147: baixa = qualquer valor igual à dívida; renovação/reativação na linha Gold (150 Gold · 300 Gold Smart · 600 Gold Advanced) */
 const ES_GL={150:['Plano GOLD - R$ 150,00','Gold'],300:['Combo GOLD SMART - R$ 300,00','Gold Smart'],600:['Combo GOLD ADVANCED - R$ 600,00','Gold Advanced']};
-function esConfTx(tipo,c,reat,v){const H='🔔 *Mensagem automática do sistema KFLMULTI*\n\n',vv=brl(v||(tipo==='baixa'?100:150)),nm=(ES_GL[Math.round(v||150)]||ES_GL[150])[1];
+function esConfTx(tipo,c,reat,v){const H=''/* v238: sem cabeçalho */,vv=brl(v||(tipo==='baixa'?100:150)),nm=(ES_GL[Math.round(v||150)]||ES_GL[150])[1];
  if(tipo==='baixap')return H+'Recebemos seu pagamento de '+brl(v)+' ✅\nFalta '+brl(num(c.pg))+' para quitar o seu plano. Assim que enviar, damos a baixa completa. Obrigado!';
  if(tipo==='parc'){const e_=+(window.__esParcE||150),r_=r2(e_-(+v||0)),n2=(ES_GL[Math.round(e_)]||ES_GL[150])[1];return H+'Recebemos seu pagamento de '+brl(v)+' ✅\nSeu plano '+n2+' foi renovado: de '+dm5(c.inicio)+' até '+dm5(c.fim)+'. Ficou em aberto '+brl(r_)+'. Quando puder, é só mandar o comprovante do restante por aqui. Obrigado!'}   /* v178de */
  if(tipo==='novo')return H+'Recebemos seu pagamento de '+vv+' ✅\nVamos criar o seu NOVO anúncio (plano '+nm+'). O anúncio atual continua rodando normalmente. Em breve nossa equipe entra em contato com a arte nova. Obrigado pela confiança!';   /* v191 */
@@ -2527,7 +2527,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=237;
+const VERSAO=238;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
