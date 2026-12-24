@@ -2357,7 +2357,7 @@ const mtSugOk=run(async()=>{const Z=mtSgX,M=mtS();if(!Z||Z.sel.length!==10)retur
 /* ===== v7: Central de notificações (mensagens do sistema por WhatsApp) ===== */
 const PIXK=()=>String(S.pix||'37210959000161');
 const PIXF=()=>{const d=PIXK().replace(/\D/g,'');return d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):d};
-const NTT={a:{h:20,ic:'🌙',t:'Véspera do prazo dos R$ 100'},b:{h:10,ic:'⏰',t:'Cobrar os R$ 100'},c:{h:9,ic:'🔄',t:'Plano vence hoje — renovação'},d:{h:20,ic:'🌙',t:'Lembrete de pagamento da renovação'},e:{h:20,ic:'🧾',t:'Último dia do mês — dados da nota fiscal'},f:{h:14,ic:'📈',t:'Não pagou os R$ 100 até 12h'},g:{h:10,ic:'🤝',t:'Pagamento em confiança vence hoje'},h:{h:20,ic:'🤝',t:'Lembrete do pagamento em confiança'}};
+const NTT={a:{h:20,ic:'🌙',t:'Véspera do prazo dos R$ 100'},b:{h:10,ic:'⏰',t:'Cobrar os R$ 100'},c:{h:9,ic:'🔄',t:'Plano vence hoje — renovação'},d:{h:20,ic:'🌙',t:'Lembrete de pagamento da renovação'},e:{h:20,ic:'🧾',t:'Último dia do mês — dados da nota fiscal'},f:{h:12,ic:'📈',t:'Prazo dos R$ 100 (meio-dia) — última mensagem'},g:{h:10,ic:'🤝',t:'Pagamento em confiança vence hoje'},h:{h:20,ic:'🤝',t:'Lembrete do pagamento em confiança'}};
 const ntTx=(t,dia)=>{const H=''/* v237 (dono 23/12, aviso de spam do WhatsApp): sem o cabeçalho de mensagem automática; o espectador varia o texto (10 versões) */,P='\n\n*Chave Pix (CNPJ):*\n'+PIXF()+'\n*Empresa:* KFLMULTI';
  if(t==='a')return H+'Olá! Passando para lembrar que o seu plano de panfletagem online tem o prazo de pagamento do restante (R$ 100,00) até amanhã, '+dia+', às 12h. Pagando dentro do prazo, o seu anúncio segue ativo por todos os 7 dias, sem interrupção.\n\n*Se quiser, pode pagar já agora: assim que enviar o comprovante, damos a baixa na hora e você fica tranquilo(a) amanhã.* 😊'+P+'\n\nSe tiver qualquer dúvida, é só responder esta mensagem.';
  if(t==='b')return H+'Olá! Ainda não identificamos o pagamento dos R$ 100,00 restantes do seu plano. *O prazo vai até as 12h de hoje; depois disso o anúncio é pausado.*'+P+'\n\nAssim que pagar, é só enviar o comprovante por aqui que liberamos na hora. Qualquer dúvida, estamos à disposição! 🙌';
@@ -2376,9 +2376,9 @@ function ntItens(hh){const h=hoje(),K=iso(h),H=hh==null?new Date().getHours():hh
   let pz=new Date(e0);pz.setDate(pz.getDate()+2);if(c){const dp=pd(c.datapg);if(dp&&!isNaN(dp))pz=dp}/* prazo: data da planilha se o cliente já está lá; senão entrada + 2 dias */
   const dd=Math.round((h-pz)/864e5);
   if(dd===-1)add('a',x.cli,c,fm(pz).slice(0,5));
-  if(dd===0){add('b',x.cli,c,'');add('f',x.cli,c,'')}});
+  if(dd===0)add('f',x.cli,c,'')/* v239 (dono 23/12): sem a cobrança das 10h; a do dia sai ao meio-dia */});
  /* v235 (dono 22/12, Internet 047127: NOVO com R$ 100 vencendo 23/12 e sem a cobrança das 20h): cliente NOVO na planilha com os R$ 100 em aberto e sem entrada N aberta (pagou a entrada há mais tempo) → cobrança pela data da planilha */
- C.forEach(c=>{if(!pend(c)||!/^NOVO/i.test(String(c.situacao||'').trim()))return;const k_=codCli(c.cliente);if(L.some(q=>nmEq(q.cli,c.cliente)||(k_&&codCli(q.cli)===k_)))return;if((S.ent||[]).some(x=>x.k==='N'&&!x.done&&!x.pg&&(nmEq(x.cli,c.cliente)||(k_&&codCli(x.cli)===k_))))return;const dp=pd(c.datapg);if(!dp||isNaN(dp))return;const dd=Math.round((h-dp)/864e5);if(dd===-1)add('a',c.cliente,c,fm(dp).slice(0,5));if(dd===0){add('b',c.cliente,c,'');add('f',c.cliente,c,'')}});
+ C.forEach(c=>{if(!pend(c)||!/^NOVO/i.test(String(c.situacao||'').trim()))return;const k_=codCli(c.cliente);if(L.some(q=>nmEq(q.cli,c.cliente)||(k_&&codCli(q.cli)===k_)))return;if((S.ent||[]).some(x=>x.k==='N'&&!x.done&&!x.pg&&(nmEq(x.cli,c.cliente)||(k_&&codCli(x.cli)===k_))))return;const dp=pd(c.datapg);if(!dp||isNaN(dp))return;const dd=Math.round((h-dp)/864e5);if(dd===-1)add('a',c.cliente,c,fm(dp).slice(0,5));if(dd===0)add('f',c.cliente,c,'')/* v239 */});
  ativos().forEach(c=>{const d=pd(c.fim);if(d&&d.getTime()===h.getTime()){add('c',c.cliente,c,'');add('d',c.cliente,c,'')}});
  /* v151: cliente da base com PAGAMENTO EM CONFIANÇA (valor em aberto na planilha que não é o R$ 100 do cliente novo): 10h e 20h, só no dia do vencimento */
  C.forEach(c=>{if(!pend(c))return;const dp=pd(c.datapg);if(!dp||isNaN(dp)||dp.getTime()!==h.getTime())return;if(/^NOVO/i.test(String(c.situacao||'').trim()))return;const cd6=n=>(String(n||'').match(/(\d{4,6})\s*$/)||[])[1]||'',cc6=cd6(c.cliente);if((S.ent||[]).some(x=>x.k==='N'&&!x.done&&(nmEq(x.cli,c.cliente)||(cc6&&cd6(x.cli)===cc6))))return;/* v152: cliente novo (situação NOVO ou entrada N aberta com o mesmo código) fica só com a cobrança dos R$ 100 */const v=num(c.pg);if(!(v>0))return;add('g',c.cliente,c,brl(v));add('h',c.cliente,c,brl(v))});
@@ -2527,7 +2527,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=238;
+const VERSAO=239;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
