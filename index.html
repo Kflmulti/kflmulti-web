@@ -87,7 +87,24 @@ try{W(window,'matchMedia','matchMedia');W(window,'open','window.open');W(window,
 var nf=0;try{var F0=window.fetch;window.fetch=function(u){if(nf++<15)L('fetch '+String(u&&u.url||u).slice(0,80));return F0.apply(this,arguments)}}catch(e){}
 addEventListener('error',function(e){L('erro JS: '+(e.message||'')+' @'+(e.lineno||''))});
 addEventListener('DOMContentLoaded',function(){L('DOM pronto')});addEventListener('load',function(){L('load completo')});
-setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>/* v242: reconhecimento de voz pelo Android (o WebView não tem o do Chrome) */
+setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>/* v243: fala (leitura de texto) pelo Android dentro do APK */
+(function(){var B=window.KFLAPK;if(!B||!B.falar)return;var N=0,Q=[],cur=null,U={};
+function ev(o,n,e){e=e||{};e.utterance=o;try{if(typeof o['on'+n]==='function')o['on'+n](e)}catch(x){setTimeout(function(){throw x})}try{(o._l[n]||[]).forEach(function(f){f.call(o,e)})}catch(x){}}
+function SSU(t){this.text=t==null?'':String(t);this.lang='pt-BR';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;this._l={}}
+SSU.prototype.addEventListener=function(n,f){(this._l[n]=this._l[n]||[]).push(f)};SSU.prototype.removeEventListener=function(n,f){this._l[n]=(this._l[n]||[]).filter(function(g){return g!==f})};
+var VZ=[{name:'Android pt-BR',lang:'pt-BR',voiceURI:'android',localService:true,default:true}];
+function prox(){if(cur||!Q.length){S.speaking=!!cur;S.pending=Q.length>0;return}cur=Q.shift();var id='u'+(++N);cur._id=id;U[id]=cur;S.speaking=true;S.pending=Q.length>0;
+ var r=Math.max(0.3,Math.min(3,+cur.rate||1));try{B.falar(id,String(cur.text||'').slice(0,3900),String(cur.lang||'pt-BR'),r,+cur.pitch||1)}catch(e){fim(id,'error')}
+ cur._tm=setTimeout(function(){if(U[id])fim(id,'end')},Math.max(8000,String(cur.text||'').length*160/r))}
+function fim(id,t){var o=U[id];if(!o)return;delete U[id];clearTimeout(o._tm);if(cur===o)cur=null;ev(o,t==='error'?'error':'end',t==='error'?{error:'synthesis-failed'}:{});prox()}
+var S={speaking:false,pending:false,paused:false,onvoiceschanged:null,getVoices:function(){return VZ.slice()},
+ speak:function(u){if(!u)return;Q.push(u);prox()},
+ cancel:function(){var c=cur,q=Q.splice(0);cur=null;S.speaking=false;S.pending=false;try{B.calar()}catch(e){}
+   if(c){delete U[c._id];clearTimeout(c._tm);ev(c,'error',{error:'interrupted'})}q.forEach(function(o){ev(o,'error',{error:'canceled'})})},
+ pause:function(){},resume:function(){},addEventListener:function(){},removeEventListener:function(){}};
+window.__apkTTS=function(id,t){var o=U[id];if(!o)return;if(t==='start'){ev(o,'start');return}fim(id,t)};
+try{Object.defineProperty(window,'speechSynthesis',{value:S,configurable:true,writable:true})}catch(e){}
+try{Object.defineProperty(window,'SpeechSynthesisUtterance',{value:SSU,configurable:true,writable:true})}catch(e){}})();</script><script>/* v242: reconhecimento de voz pelo Android (o WebView não tem o do Chrome) */
 (function(){var B=window.KFLAPK;if(!B||!B.ouvir)return;var N=0,R={},ERR={1:'network',2:'network',3:'audio-capture',4:'network',5:'aborted',6:'no-speech',7:'no-speech',8:'aborted',9:'not-allowed',11:'network',12:'language-not-supported',13:'language-not-supported'};
 function ev(o,n,e){try{if(typeof o['on'+n]==='function')o['on'+n](e)}catch(x){setTimeout(function(){throw x})}try{(o._l[n]||[]).forEach(function(f){f.call(o,e)})}catch(x){}}
 function res(o,arr,fin){var alt=arr.map(function(t,i){return{transcript:t,confidence:i?0.5:0.9}});alt.isFinal=fin;alt.item=function(i){return alt[i]};
@@ -2559,7 +2576,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=242;
+const VERSAO=243;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
