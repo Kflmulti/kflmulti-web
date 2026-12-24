@@ -2527,7 +2527,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script id="ver">
-const VERSAO=239;
+const VERSAO=240;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3469,5 +3469,23 @@ window.vozTeste=handle;
 window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';auto0.v=true;
  say(pick([sd+'! Do que você precisa?','Olá! Como posso ajudar?',sd+'! Em que posso ajudar?','Oi! O que você precisa agora?','Bem-vindo de volta! Do que você precisa?','Oi, tudo bem? Pode falar, o que você precisa?']),()=>listen(1))};
 {let n=0;const iv=setInterval(()=>{n++;let pronto=false;try{pronto=typeof SO!=='undefined'&&SO&&cur==='v1'&&C.length>0}catch(e){}if(pronto){clearInterval(iv);window.vozInicio()}else if(n>60)clearInterval(iv)},500)}
+})();
+
+/* v240 (dono 24/12): ponte com o APK KFL Multi (ícone flutuante, segundo plano, tela de bloqueio). Só age dentro do APK (window.KFLAPK). */
+(function(){if(!window.KFLAPK)return;
+ const ev=t=>{try{KFLAPK.evento(String(t||'').slice(0,300))}catch(e){}};
+ try{const f0=esFala;esFala=function(t){ev(t);return f0(t)}}catch(e){}
+ try{const j0=esJan;esJan=function(L,fim){try{if(fim&&L&&L.length)ev(L.map(r=>(r.cli||'')+': '+String(r.tx||'').replace(/…$/,'')+(r.st==='ok'?' ✅':r.st==='err'?' ⚠':'')).join('\n'))}catch(e){}return j0.apply(this,arguments)}}catch(e){}
+ const K_='apkVistos';let V;try{V=JSON.parse(localStorage.getItem(K_)||'null')}catch(e){V=null}
+ const tick=()=>{try{const L=(typeof esL==='function'?esL():[])||[];
+   try{KFLAPK.contador(L.filter(x=>{try{return esPrec(x)}catch(e){return false}}).length)}catch(e){}
+   if(!V){V=L.map(x=>x.id);localStorage.setItem(K_,JSON.stringify(V));return}   /* 1ª vez: o que já estava na lista não vira notificação */
+   const lim=Date.now()/1000-3*3600;let mud=0;
+   L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(!(+x.ts>lim))return;
+     const tit=String(x.cli||'Espectador').trim(),tx=String(x.tx||(ES_SB&&ES_SB[x.st])||(+x.v>0?'Comprovante de '+brl(+x.v):'Novidade do espectador')).trim();
+     try{KFLAPK.aviso(String(x.id),tit,tx,String(x.tel||'').replace(/\D/g,''))}catch(e){}});
+   if(mud){V=V.slice(-400);localStorage.setItem(K_,JSON.stringify(V))}}catch(e){}};
+ setInterval(tick,15000);setTimeout(tick,8000);
+ setInterval(()=>{try{if(cur!=='login')tfLoad()}catch(e){}},60000);
 })();
 </script></body></html>
