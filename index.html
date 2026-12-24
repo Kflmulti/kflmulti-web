@@ -73,7 +73,21 @@ html[data-t=d] [style*="solid #eee" i],html[data-t=d] [style*="solid #ccc" i],ht
 .lvt.lvd small{font-size:22px;font-weight:800;letter-spacing:1.5px;opacity:1}
 .lvt.lvd b{font-size:46px;font-weight:800;line-height:1.1}
 .lvt.lvd i{font-size:15px;line-height:1.4;opacity:.9}.lvt.pos{background:rgba(0,200,83,.14);color:#00A844}.lvt.wai{background:rgba(255,152,0,.12);color:#E65100}.lvc summary{cursor:pointer;color:#1565C0;margin-bottom:4px}.lvl span{flex:1}.lvt.neg{background:rgba(198,40,40,.10);color:#B71C1C}.lvc{margin-top:10px;font-size:13px}.lvl i{font-style:normal;opacity:.7;font-size:12px}.lvl{margin-top:2px;display:flex;justify-content:space-between;gap:6px;color:#555}.lvb{height:8px;border-radius:4px;background:rgba(128,128,128,.25);margin:4px 0;overflow:hidden}.lvb div{height:100%;background:#2E7D32;border-radius:4px}html[data-t=d] .lvt.pos{background:rgba(0,200,83,.16);color:#00E676}html[data-t=d] .lvt.wai{background:rgba(255,167,38,.14);color:#FFB74D}html[data-t=d] .lvc summary{color:#90CAF9}html[data-t=d] .lvt.neg{background:rgba(239,83,80,.14);color:#FF8A80}html[data-t=d] .lvl{color:#C7C7CC}html[data-t=d] .lvb div{background:#66BB6A}
-</style><script>(()=>{const M=()=>{try{return localStorage.getItem('kfl_tema')||'a'}catch(e){return 'a'}},A=()=>{const m=M(),d=m==='e'||(m==='a'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'d':'l';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#000000':'#512BD4'};window.temaAp=A;A();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',A)}catch(e){}})()</script></head><body><div id="fdb" hidden style="position:fixed;inset:0;z-index:100000;background:#F5F7FB;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><div style="font-size:44px">🌙</div><h2 id="fdt" style="margin:8px 0">Dia anterior sem finalizar</h2><div id="fdx" style="font-size:16px;line-height:1.5;color:#444;max-width:340px"></div><button id="fdbt" class="bg" style="background:#2E7D32;max-width:340px;margin-top:22px" onclick="fdIr()">FINALIZAR DIA</button></div><span id="bd" onclick="flush()"></span><main>
+</style><script>/* v241: rastreio só dentro do APK (descobrir o que derruba o WebView) */
+(function(){var B=window.KFLAPK;if(!B||!B.log)return;var L=function(t){try{B.log('js: '+t)}catch(e){}};window.__apkL=L;L('início da página');
+function W(o,n,lb){try{var f=o&&o[n];if(typeof f!=='function')return;o[n]=function(){L(lb);return f.apply(this,arguments)}}catch(e){}}
+function C(n){try{var F=window[n];if(typeof F!=='function')return;var G=function(){L('new '+n);var a=[null].concat([].slice.call(arguments));return new (Function.prototype.bind.apply(F,a))()};G.prototype=F.prototype;window[n]=G}catch(e){}}
+['BroadcastChannel','AudioContext','webkitAudioContext','SpeechSynthesisUtterance','webkitSpeechRecognition','SpeechRecognition','Worker','WebSocket','EventSource','Notification'].forEach(C);
+try{var T=window.speechSynthesis;if(T){W(T,'getVoices','speech.getVoices');W(T,'speak','speech.speak');W(T,'cancel','speech.cancel')}}catch(e){}
+try{if(navigator.serviceWorker)W(navigator.serviceWorker,'register','serviceWorker.register')}catch(e){}
+try{if(navigator.wakeLock)W(navigator.wakeLock,'request','wakeLock')}catch(e){}
+try{W(navigator,'vibrate','vibrate');W(navigator,'share','share')}catch(e){}
+try{if(crypto.subtle){W(crypto.subtle,'importKey','crypto.importKey');W(crypto.subtle,'deriveBits','crypto.deriveBits')}}catch(e){}
+try{W(window,'matchMedia','matchMedia');W(window,'open','window.open');W(window,'print','print')}catch(e){}
+var nf=0;try{var F0=window.fetch;window.fetch=function(u){if(nf++<15)L('fetch '+String(u&&u.url||u).slice(0,80));return F0.apply(this,arguments)}}catch(e){}
+addEventListener('error',function(e){L('erro JS: '+(e.message||'')+' @'+(e.lineno||''))});
+addEventListener('DOMContentLoaded',function(){L('DOM pronto')});addEventListener('load',function(){L('load completo')});
+setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>(()=>{const M=()=>{try{return localStorage.getItem('kfl_tema')||'a'}catch(e){return 'a'}},A=()=>{const m=M(),d=m==='e'||(m==='a'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'d':'l';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#000000':'#512BD4'};window.temaAp=A;A();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',A)}catch(e){}})()</script></head><body><div id="fdb" hidden style="position:fixed;inset:0;z-index:100000;background:#F5F7FB;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><div style="font-size:44px">🌙</div><h2 id="fdt" style="margin:8px 0">Dia anterior sem finalizar</h2><div id="fdx" style="font-size:16px;line-height:1.5;color:#444;max-width:340px"></div><button id="fdbt" class="bg" style="background:#2E7D32;max-width:340px;margin-top:22px" onclick="fdIr()">FINALIZAR DIA</button></div><span id="bd" onclick="flush()"></span><main>
 <div id="login" hidden><h3>KFLMULTI</h3><input id="pw" type="password" placeholder="Senha"><label style="display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 8px;color:#444"><input type="checkbox" id="lg" checked style="width:20px;height:20px;margin:0"> Manter conectado neste aparelho</label><button class="bg" id="bl" style="background:#1976D2">ENTRAR</button></div>
 <div id="v1" hidden>
  <div id="rm" hidden onclick="edSaldos()">🔔 Atualize o saldo de hoje</div>
@@ -84,7 +98,7 @@ html[data-t=d] [style*="solid #eee" i],html[data-t=d] [style*="solid #ccc" i],ht
 <div id="v2" hidden></div><div id="v3" hidden></div><div id="v4" hidden></div><div id="v5" hidden></div><div id="v6" hidden></div>
 <div id="dn" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})">⌄</div>
 <div id="fab" hidden><button id="bG" style="background:#006400;bottom:18px">G</button><button id="bM" style="background:#1F1F1F;bottom:18px" hidden>+</button><button id="bV" aria-label="Comando de voz" style="background:#512BD4;bottom:18px;right:80px;font-size:24px">🎤</button></div>
-</main><div id="ld" hidden><div class="sp"></div><span>Carregando...</span></div><div id="md" hidden></div><div id="ts" hidden></div><div id="so" hidden>⟳ Atualizando...</div><script>
+</main><div id="ld" hidden><div class="sp"></div><span>Carregando...</span></div><div id="md" hidden></div><div id="ts" hidden></div><div id="so" hidden>⟳ Atualizando...</div><script>window.__apkL&&__apkL("script principal começou");</script><script>
 (()=>{const F=window.fetch;window.fetch=(u,o)=>{try{const t=localStorage.getItem('kfl_tk');if(t&&/^(estado|cotacoes|nf)\.php/.test(String(u))){o=Object.assign({},o);o.headers=Object.assign({},o.headers,{'X-KFL-Token':t})}}catch(e){}return F.call(window,u,o)}})();
 const $=s=>document.querySelector(s),API='https://kflmulti.com/AndroidStudio/';
 const temaNome=()=>{let m='a';try{m=localStorage.getItem('kfl_tema')||'a'}catch(e){}return m==='e'?'Escuro':m==='l'?'Claro':'Automático'};
@@ -2526,8 +2540,8 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
-<script id="ver">
-const VERSAO=240;
+<script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
+const VERSAO=241;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -2541,7 +2555,7 @@ const VERSAO=240;
  setTimeout(check,4000);setInterval(check,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
-<script id="vz">/* ===== CONTROLE POR VOZ (🎤 ao lado do G) ===== */
+<script>window.__apkL&&__apkL("antes da voz");</script><script id="vz">/* ===== CONTROLE POR VOZ (🎤 ao lado do G) ===== */
 (()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
 const B=document.getElementById('bV');if(!B)return;
@@ -3488,4 +3502,4 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
  setInterval(tick,15000);setTimeout(tick,8000);
  setInterval(()=>{try{if(cur!=='login')tfLoad()}catch(e){}},60000);
 })();
-</script></body></html>
+</script><script>window.__apkL&&__apkL("fim dos scripts");</script></body></html>
