@@ -2613,7 +2613,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=248;
+const VERSAO=249;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3564,14 +3564,19 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
  ['esEscolhe','esParcial','esNovo'].forEach(n=>{try{const f0=window[n];if(typeof f0!=='function')return;window[n]=function(p){try{if(!ESESCJ)ev('👆 Preciso que você escolha: '+(n==='esEscolhe'?'qual anúncio renovar':n==='esParcial'?'renovação em confiança':'novo anúncio')+' ('+String(p&&p.x&&p.x.cli||'').trim()+')')}catch(e){}return f0.apply(this,arguments)}}catch(e){}});   /* v245: escolha pendente também acende a tela de bloqueio */
  try{const j0=esJan;esJan=function(L,fim){try{if(fim&&L&&L.length)ev(L.map(r=>(r.cli||'')+': '+String(r.tx||'').replace(/…$/,'')+(r.st==='ok'?' ✅':r.st==='err'?' ⚠':'')).join('\n'))}catch(e){}return j0.apply(this,arguments)}}catch(e){}
  const K_='apkVistos';let V;try{V=JSON.parse(localStorage.getItem(K_)||'null')}catch(e){V=null}
+ const PK_='apkEspera';let PE;try{PE=JSON.parse(localStorage.getItem(PK_)||'{}')||{}}catch(e){PE={}}
+ /* v249 (dono 24/12): UMA notificação por cliente — o aviso espera 45 s; se a baixa automática fizer o comprovante nesse tempo, fica só a notificação do processo (que abre o cartão) */
  const tick=()=>{try{const L=(typeof esL==='function'?esL():[])||[];
    try{KFLAPK.contador(L.filter(x=>{try{return esPrec(x)}catch(e){return false}}).length)}catch(e){}
    if(!V){V=L.map(x=>x.id);localStorage.setItem(K_,JSON.stringify(V));return}   /* 1ª vez: o que já estava na lista não vira notificação */
-   const lim=Date.now()/1000-3*3600;let mud=0;
-   L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(!(+x.ts>lim))return;
-     const tit=String(x.cli||'Espectador').trim(),sb_=String((ES_SB&&ES_SB[x.st])||'').trim(),tx=String(x.tx||(+x.v>0?'💳 Comprovante de '+brl(+x.v)+(sb_?' · '+sb_:''):sb_||'Novidade do espectador')).trim();   /* v248: o comprovante diz o valor (antes vinha só "cliente da base") */
-     try{KFLAPK.aviso(String(x.id),tit,tx,String(x.tel||'').replace(/\D/g,''))}catch(e){}});
-   if(mud){V=V.slice(-400);localStorage.setItem(K_,JSON.stringify(V))}}catch(e){}};
+   const lim=Date.now()/1000-3*3600,ag=Date.now();let mud=0;
+   L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(+x.ts>lim)PE[x.id]=ag});
+   const G={};Object.keys(PE).forEach(id=>{if(ag-PE[id]<45000)return;delete PE[id];mud=1;const x=L.find(q=>q&&q.id===id);if(!x)return;
+     if(x.auto||(typeof ESRES!=='undefined'&&ESRES[id])||/^✔/.test(x.res||''))return;   /* a baixa automática já cuidou: a notificação do processo basta */
+     const tit=String(x.cli||'Espectador').trim(),sb_=String((ES_SB&&ES_SB[x.st])||'').trim(),tx=String(x.tx||(+x.v>0?'💳 Comprovante de '+brl(+x.v)+(sb_?' · '+sb_:''):sb_||'Novidade do espectador')).trim();
+     const g=G[tit.toLowerCase()]=G[tit.toLowerCase()]||{id,tit,tx:[],tel:''};if(!g.tx.includes(tx))g.tx.push(tx);if(!g.tel)g.tel=String(x.tel||'').replace(/\D/g,'')});
+   Object.values(G).forEach(g=>{try{KFLAPK.aviso(String(g.id),g.tit,g.tx.join(' · '),g.tel)}catch(e){}});
+   if(mud){V=V.slice(-400);localStorage.setItem(K_,JSON.stringify(V));try{localStorage.setItem(PK_,JSON.stringify(PE))}catch(e){}}}catch(e){}};
  setInterval(tick,15000);setTimeout(tick,8000);
  setInterval(()=>{try{if(cur!=='login')tfLoad()}catch(e){}},60000);
 })();
