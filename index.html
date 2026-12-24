@@ -2613,7 +2613,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=250;
+const VERSAO=251;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3573,7 +3573,7 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
    let CB;try{CB=JSON.parse(localStorage.getItem('apkCob')||'null')}catch(e){CB=null}
    L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(!(+x.ts>lim))return;
      if(x.tp==='cob'){   /* v250 (dono 24/12): cobrança não notifica uma a uma — só "iniciando", "finalizadas" e as que deram problema */
-       if(x.st==='cob_falha'||/n[ãa]o enviada/i.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'⚠ Cobrança com problema'+(x.tx?': '+String(x.tx).trim():''),'')}catch(e){}return}
+       if(/IGNORAR/.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'🚫 Cobrança não enviada: a conversa tem a etiqueta IGNORAR (não é erro)','')}catch(e){}return}if(x.st==='cob_falha'||/n[ãa]o enviada/i.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'⚠ Cobrança com problema'+(x.tx?': '+String(x.tx).trim():''),'')}catch(e){}return}
        if(!CB||ag-CB.ult>20*60000){CB={id:'cob'+ag,n:0,ult:ag};try{KFLAPK.aviso(CB.id,'📨 Cobranças','Iniciando o envio das mensagens de cobrança…','')}catch(e){}}
        CB.n++;CB.ult=ag;return}
      PE[x.id]=ag});
