@@ -1357,7 +1357,9 @@ async function zipLe(buf){const u=new Uint8Array(buf),v=new DataView(buf);let e=
 function bkFilesTxt(){const d=bkDia();return[new File([JSON.stringify(S)],'kflmulti-backup-'+d+'.txt',{type:'text/plain'}),new File(['\ufeff'+bkCsv().replace(/^\ufeff/,'')],'kflmulti-clientes-'+d+'.csv',{type:'text/csv'})]}
 function bkFiles(){const d=bkDia(),en=new TextEncoder();return[new File([zipMk([{n:'kflmulti-backup-'+d+'.json',d:en.encode(JSON.stringify(S))},{n:'kflmulti-clientes-'+d+'.csv',d:en.encode(bkCsv())}])],'kflmulti-backup-'+d+'.zip',{type:'application/zip'})]}
 const bkMark=m=>{try{localStorage.setItem('kfl_bk_pend','');localStorage.setItem('kfl_bk_ts',String(Date.now()))}catch(e){}bkUp();toast(typeof m==='string'?m:'Backup compartilhado')};
-function bkShare(){const UA=(navigator.userAgent||'').slice(0,140),inf=F=>F.map(f=>f.name+' '+f.type+' '+f.size+'B').join(', '),falha=()=>{elog('Backup: o compartilhar não abriu; baixei o arquivo no aparelho. Se persistir, mande este registro.','erro');bkBaixa('Backup baixado (o compartilhar não abriu — veja Registro de erros)')};
+function bkShare(){if(window.KFLAPK&&KFLAPK.poeArq){(async()=>{try{KFLAPK.limpaArq();const F=bkFilesTxt();for(const f of F){const u=new Uint8Array(await f.arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));if(!KFLAPK.poeArq(f.name,btoa(b)))throw new Error('não gravei '+f.name)}KFLAPK.compartilhaArq('Backup KFLMULTI '+bkDia());bkMark('Escolha o Drive e a pasta do backup')}catch(e){elog('Backup (APK): '+(e&&e.message),'erro');alert('Não consegui preparar o backup: '+(e&&e.message))}})();return}   /* v253: no APK o compartilhar é o do Android (o do navegador não existe no app) */
+ return bkShare0()}
+function bkShare0(){const UA=(navigator.userAgent||'').slice(0,140),inf=F=>F.map(f=>f.name+' '+f.type+' '+f.size+'B').join(', '),falha=()=>{elog('Backup: o compartilhar não abriu; baixei o arquivo no aparelho. Se persistir, mande este registro.','erro');bkBaixa('Backup baixado (o compartilhar não abriu — veja Registro de erros)')};
  if(typeof navigator.share!=='function'){elog('Backup: navigator.share não existe neste navegador · '+UA,'erro');return falha()}
  let F=bkFilesTxt(),ok=false;const tenta=L=>{try{return !!(navigator.canShare&&navigator.canShare({files:L}))}catch(e){elog('Backup: canShare lançou '+(e&&e.name)+': '+(e&&e.message),'erro');return false}};
  ok=tenta(F);if(!ok){elog('Backup: canShare=false para '+inf(F)+' · '+UA,'erro');const z=bkFiles();if(tenta(z)){F=z;ok=true}else elog('Backup: canShare=false também para o zip '+inf(z),'erro')}
@@ -2623,7 +2625,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=252;
+const VERSAO=253;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
