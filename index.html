@@ -3616,7 +3616,7 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
      PE[x.id]=ag});
    if(CB&&CB.n&&ag-CB.ult>12*60000){try{KFLAPK.aviso(CB.id,'✅ Cobranças finalizadas',CB.n+' mensage'+(CB.n>1?'ns enviadas':'m enviada'),'')}catch(e){}CB=null}
    try{CB?localStorage.setItem('apkCob',JSON.stringify(CB)):localStorage.removeItem('apkCob')}catch(e){}
-   const nmK=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''),feitos=new Set(L.filter(q=>q&&(q.auto||(typeof ESRES!=='undefined'&&ESRES[q.id])||/^✔/.test(q.res||''))).map(q=>nmK(q.cli)));try{(window.__apkFeitos||[]).forEach(f=>{if(ag-f.t<30*60000)feitos.add(f.n)})}catch(e){}
+   const nmK=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''),feitos=new Set(L.filter(q=>q&&ag/1000-(+q.ts||0)<1800&&(q.auto||(typeof ESRES!=='undefined'&&ESRES[q.id])||/^✔/.test(q.res||''))).map(q=>nmK(q.cli)));try{(window.__apkFeitos||[]).forEach(f=>{if(ag-f.t<30*60000)feitos.add(f.n)})}catch(e){}
    const ocup=(typeof ESRUN!=='undefined'&&ESRUN)||(typeof ESJ!=='undefined'&&ESJ);   /* v261: enquanto a baixa automática roda ou o cartão está aberto, espero */
    const G={};Object.keys(PE).forEach(id=>{if(ag-PE[id]<45000||ocup)return;delete PE[id];mud=1;const x=L.find(q=>q&&q.id===id);if(!x)return;
      if(x.auto||(typeof ESRES!=='undefined'&&ESRES[id])||/^✔/.test(x.res||'')||feitos.has(nmK(x.cli))){window.__apkL&&__apkL('aviso não enviado (a baixa já cuidou): '+String(x.cli||'').trim());return}   /* v261 (Ótica 044716, 25/12): vinha um 2º aviso "na conversa do cliente" */   /* a baixa automática já cuidou: a notificação do processo basta */
