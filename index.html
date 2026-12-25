@@ -895,26 +895,55 @@ const fechaDia=run(async()=>{if(!await fila0())return;let a50='';const nowREF=pe
 const fdConf=()=>{window.__apkL&&__apkL('fechamento: você confirmou as escolhas');fdCnt();try{localStorage.setItem('fdDesm',JSON.stringify({d:window.FDREF||iso(new Date()),n:(window.FDL||[]).filter(r=>!r.on).map(r=>r.c.cliente)}))}catch(e){}const n=(window.FDL||[]).filter(r=>r.on).length;toast('Confirmado: às 23:50 finalizo sozinho ('+n+' pausa'+(n==1?'':'s')+')');try{esFala('Confirmado. Às 23 e 50 eu finalizo o dia.')}catch(e){}oper()};   /* v254 (dono 24/12): no APK não existe envio antecipado — o botão só confirma as escolhas */
 const fdCnt=()=>{(window.FDL||[]).forEach((r,i)=>{const e=$('#fd'+i);if(e)r.on=e.checked});const n=(window.FDL||[]).filter(r=>r.on).length;if($('#fdn'))$('#fdn').textContent=n};
 const fdGo=run(async()=>{window.__apkL&&__apkL('fechamento: envio começou');window.HDAY=(window.FDREF&&window.FDREF!==iso(new Date()))?window.FDREF:'';const L=(window.FDL||[]).filter((r,i)=>{const e=$('#fd'+i);return e?e.checked:r.on});window.FDP=L.length;let bad=0;
- for(let i=0;i<L.length;i++){toast('Pausando '+(i+1)+' de '+L.length+'…');if(!(await pausaCli(L[i].c)))bad++}
+ fdsIni(window.FDREF||iso(new Date()));fdsSet('pau','r',L.length?'0 de '+L.length:'');
+ for(let i=0;i<L.length;i++){toast('Pausando '+(i+1)+' de '+L.length+'…');fdsSet('pau','r',(i+1)+' de '+L.length+': '+L[i].c.cliente);if(!(await pausaCli(L[i].c)))bad++}
+ if(bad&&OFFL)fdsSet('pau','ok',(L.length-bad)+' pausado(s) · '+bad+' guardada(s) para enviar quando o servidor voltar');else if(bad){fdsSet('pau','err',bad+' pausa(s) não chegaram à planilha (ficaram na fila)');['nfp','rel','bk','grp','nfe'].forEach(k=>fdsSet(k,'skip','não feito: finalize de novo quando a fila esvaziar'))}else fdsSet('pau','ok',L.length?L.length+' cliente(s) pausado(s)':'ninguém para pausar');
  window.HDAY='';if(L.length)await save();
- if(bad&&OFFL)toast('Servidor fora do ar: pausas guardadas para enviar depois');else if(bad&&window.FDAUTO){window.FDAUTO=0;try{KFLAPK.aviso('fdErr'+iso(new Date()),'⚠ Não consegui finalizar o dia',bad+' pausa(s) não chegaram à planilha. As NFs e o relatório NÃO foram enviados — finalize de novo quando a fila esvaziar.','')}catch(e){}esFala('Atenção: não consegui finalizar o dia. Algumas pausas não chegaram na planilha.');return}else if(bad)return alert('Alguns pedidos de pausa não chegaram à planilha agora ('+bad+'). Ficaram na fila e serão reenviados sozinhos. O envio das NFs e do relatório NÃO foi feito.\n\nQuando a fila esvaziar, toque em FECHAR O DIA de novo.');
+ if(bad&&OFFL)toast('Servidor fora do ar: pausas guardadas para enviar depois');else if(bad&&window.FDAUTO){window.FDAUTO=0;return}else if(bad)return alert('Alguns pedidos de pausa não chegaram à planilha agora ('+bad+'). Ficaram na fila e serão reenviados sozinhos. O envio das NFs e do relatório NÃO foi feito.\n\nQuando a fila esvaziar, toque em FECHAR O DIA de novo.');
  await envDia()});
-const envDia=run(async()=>{if(!await fila0())return;const REF=window.FDREF||iso(new Date()),d=S.nf.map(n=>({cliente:n.cliente,valor:num(n.valor)||vp(n.plano),data:n.data}));
- if(d.length)await post('NfPlanilha.php',d);
- const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */['nf','renovados','pausados','novos','retornados','pagos','primeira'].forEach(k=>S[k]=[]);S.fechado=REF>(S.fechado||'')?REF:S.fechado;window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);
- try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();bkDrive().then(ok=>{if(ok)bkMark('💾 Backup enviado para o Google Drive do PC')});txt(t,'RELATÓRIO GERAL DO DIA','oper()');
- if(window.FDAUTO){window.FDAUTO=0;const np=window.FDP||0,nn=d.length;try{KFLAPK.aviso('fdOk'+REF,'🌙 Dia finalizado',np+' cliente(s) pausado(s) · '+nn+' nota(s) enviada(s). Toque para abrir o relatório e enviar no WhatsApp.','')}catch(e){}esFala('Dia finalizado. '+(np?np+(np>1?' clientes pausados':' cliente pausado'):'Nenhum cliente pausado')+', '+(nn?nn+(nn>1?' notas enviadas':' nota enviada'):'nenhuma nota')+'. O relatório está pronto para enviar.');
+const envDia=run(async()=>{if(!await fila0()){['nfp','rel','bk','grp','nfe'].forEach(k=>fdsSet(k,'skip','não feito: há ações na fila do aparelho'));return}const REF=window.FDREF||iso(new Date()),d=S.nf.map(n=>({cliente:n.cliente,valor:num(n.valor)||vp(n.plano),data:n.data}));
+ fdsSet('nfp','r');try{if(d.length)await post('NfPlanilha.php',d)}catch(e){fdsSet('nfp','err',String(e.message||e).slice(0,80));['rel','bk','grp','nfe'].forEach(k=>fdsSet(k,'skip','não feito: as NFs não foram para a planilha'));throw e}fdsSet('nfp','ok',d.length?d.length+' NF(s) enviada(s)':'nenhuma NF no dia');
+ const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */['nf','renovados','pausados','novos','retornados','pagos','primeira'].forEach(k=>S[k]=[]);S.fechado=REF>(S.fechado||'')?REF:S.fechado;window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);fdsSet('rel','ok');
+ /* v263 (dono 25/12): o backup vai sozinho para o Drive do PC e o espectador manda o relatório no grupo Nfs — tudo acompanhado na janela do fechamento */
+ fdsSet('bk','r','enviando…');fdsSet('grp','r','enviando…');
+ Promise.allSettled([bkDrive().then(ok=>{if(ok){bkMark('💾 Backup enviado para o PC');fdsSet('bk','r','enviado: esperando o PC salvar no Drive')}else{try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();fdsSet('bk','err','não consegui enviar: use BACKUP › COMPARTILHAR')}}),
+  tfx('rel_put',{t,ref:REF}).then(()=>fdsSet('grp','r','esperando o espectador mandar')).catch(e=>fdsSet('grp','err','não consegui deixar para o espectador ('+(e.message||e)+'): use VER RELATÓRIO'))]).then(()=>fdsAcompanha());
+ {window.FDAUTO=0;
   /* v255 (dono 24/12): depois do fechamento automático, emite as NFs liberadas em sequência (a mesma fila que fala nota por nota) */
   /* v258: a planilha demora para receber as NFs do fechamento — confiro 3 vezes (20 s, 1 min, 2 min) até aparecerem notas liberadas; se nenhuma aparecer, aviso (antes ficava calado) */
   const nfPode=()=>((NFP&&NFP.linhas)||[]).filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).length;
-  const nfAuto=async t=>{try{if(NFQ&&NFQ.on)return;await nfLoad();const n=nfPode(),tot=((NFP&&NFP.linhas)||[]).filter(x=>!nfF(x)).length;try{KFLAPK.log('NFs: tentativa '+t+' — '+n+' liberada(s) de '+tot+' pendente(s)')}catch(e){}
-    if(!n){if(t<3)return setTimeout(()=>nfAuto(t+1),t==1?40000:60000);try{KFLAPK.aviso('nfAuto'+REF,'🧾 Nenhuma nota liberada para emitir',tot?tot+' nota(s) pendente(s), mas nenhuma liberada (esperando prazo ou com dado faltando). Veja no app.':'Não há notas pendentes.','')}catch(e){}esFala(tot?'Nenhuma nota liberada para emitir agora.':'Não há notas para emitir.');return}
+  const nfAuto=async t=>{try{if(NFQ&&NFQ.on){fdsSet('nfe','skip','a emissão em sequência já estava rodando');return}await nfLoad();const n=nfPode(),tot=((NFP&&NFP.linhas)||[]).filter(x=>!nfF(x)).length;try{KFLAPK.log('NFs: tentativa '+t+' — '+n+' liberada(s) de '+tot+' pendente(s)')}catch(e){}
+    if(!n){if(t<3)return setTimeout(()=>nfAuto(t+1),t==1?40000:60000);fdsSet('nfe','skip',tot?tot+' pendente(s), nenhuma liberada (prazo ou dado faltando)':'não há notas para emitir');return}fdsSet('nfe','r','emitindo '+n+' nota(s)…');
     try{KFLAPK.log('NFs: começando a fila ('+n+')')}catch(e){}await nfFilaGo();const q=NFQ;try{KFLAPK.log('NFs: fila terminou ('+(q?q.ok.length+' ok, '+q.err.length+' erro':'?')+')')}catch(e){}
-    if(q&&!q.on){const ok=q.ok.length-(q.ok0||0),er=q.err.filter(e=>e.c!='—').length;try{KFLAPK.aviso('nfAuto'+REF,'🧾 Notas fiscais emitidas',ok+' nota(s) emitida(s)'+(er?' · '+er+' com problema (veja no app)':''),'')}catch(e){}}}
-   catch(e){try{KFLAPK.log('NFs: erro '+(e&&e.message))}catch(_){}try{KFLAPK.aviso('nfAutoErr'+REF,'⚠ Emissão das notas não terminou',String(e&&e.message||e).slice(0,160)+' — abra o app e toque em emitir em sequência.','')}catch(_){}try{esFala('Atenção: a emissão das notas não terminou.')}catch(_){}}};
-  setTimeout(()=>nfAuto(1),20000);
-  return}
- go('https://api.whatsapp.com/send?text='+encodeURIComponent(t))});
+    if(q&&!q.on){const ok=q.ok.length-(q.ok0||0),er=q.err.filter(e=>e.c!='—').length;fdsSet('nfe',er?'err':'ok',ok+' nota(s) emitida(s)'+(er?' · '+er+' com problema (veja no app)':''))}else fdsSet('nfe','err','a fila de emissão parou: veja no app')}
+   catch(e){try{KFLAPK.log('NFs: erro '+(e&&e.message))}catch(_){}fdsSet('nfe','err',String(e&&e.message||e).slice(0,120)+' — emita em sequência pelo app')}};
+  fdsSet('nfe','r','esperando a planilha receber as NFs…');setTimeout(()=>nfAuto(1),20000);
+  return}});
+
+/* v263 (dono 25/12): fechamento do dia PASSO A PASSO na tela (igual à baixa do comprovante) e UMA notificação só no fim */
+const FDS_K='fdPassos';
+function fdsLe(){try{return JSON.parse(localStorage.getItem(FDS_K)||'null')}catch(e){return null}}
+function fdsGrava(F){try{localStorage.setItem(FDS_K,JSON.stringify(F))}catch(e){}}
+function fdsIni(ref){const F={ref,ts:Date.now(),fim:0,P:[['pau','Pausar os clientes'],['nfp','Mandar as NFs para a planilha'],['rel','Gerar o relatório do dia'],['bk','Backup no Google Drive do PC'],['grp','Relatório no grupo Nfs'],['nfe','Emitir as notas fiscais']].map(([k,t])=>({k,t,st:'w',d:''}))};fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: janela aberta ('+ref+')');return F}
+function fdsSet(k,st,d){const F=fdsLe();if(!F||F.fim)return;const p=F.P.find(x=>x.k===k);if(!p)return;if(p.st===st&&(d==null||p.d===d))return;p.st=st;if(d!=null)p.d=d;fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: '+p.t+' → '+st+(p.d?' ('+p.d+')':''));fdsFim()}
+function fdsMostra(F){F=F||fdsLe();let el=document.getElementById('fdsj');if(!F){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='fdsj';el.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+ const ic={w:'⏳',r:'🔄',ok:'✅',err:'⚠️',skip:'➖'};
+ el.innerHTML='<div style="background:#1e1e1e;color:#fff;border-radius:18px;max-width:440px;width:100%;padding:18px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:92vh;overflow:auto"><div style="font-size:20px;font-weight:700;margin-bottom:10px">🌙 Fechamento do dia '+esc(String(F.ref||'').split('-').reverse().slice(0,2).join('/'))+'</div>'+F.P.map(p=>'<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #333"><div style="font-size:20px;width:26px">'+(ic[p.st]||'⏳')+'</div><div style="flex:1"><div style="font-size:16px;'+(p.st==='w'?'color:#999':'')+'">'+esc(p.t)+'</div>'+(p.d?'<div style="font-size:13px;color:'+(p.st==='err'?'#ffb74d':'#aaa')+'">'+esc(p.d)+'</div>':'')+'</div></div>').join('')
+  +(F.fim?'<div style="margin-top:12px;display:flex;gap:8px"><button class="bt" style="flex:1;height:48px;background:#455A64" onclick="fdsVerRel()">VER RELATÓRIO</button><button class="bt" style="flex:1;height:48px;background:#2E7D32" onclick="fdsFecha()">CONCLUIR</button></div>':'<div style="font-size:13px;color:#888;margin-top:10px;text-align:center">Pode deixar o app em segundo plano: aviso quando terminar.</div>')+'</div>'}
+function fdsFecha(){try{localStorage.removeItem(FDS_K)}catch(e){}fdsMostra(null);window.__apkL&&__apkL('fechamento: tocou em Concluir')}
+function fdsVerRel(){const t=S.relUlt&&S.relUlt.t;fdsFecha();if(t)txt(t,'RELATÓRIO GERAL DO DIA','oper()')}
+function fdsFim(){const F=fdsLe();if(!F||F.fim||F.P.some(p=>p.st==='w'||p.st==='r'))return;F.fim=Date.now();fdsGrava(F);fdsMostra(F);const er=F.P.filter(p=>p.st==='err');
+ const tx=er.length?er.map(p=>'⚠ '+p.t+(p.d?': '+p.d:'')).join(' · '):F.P.map(p=>p.k==='bk'?'backup no Drive ✔':p.k==='grp'?'relatório no grupo Nfs ✔':p.k==='rel'?'':p.d).filter(Boolean).join(' · ');
+ window.__apkL&&__apkL('fechamento: TERMINOU ('+(er.length?er.length+' com aviso':'tudo certo')+')');
+ try{KFLAPK.aviso('fdFim'+F.ref,er.length?'🌙 Fechamento concluído — '+er.length+' item(ns) para ver':'🌙 Fechamento do dia concluído',tx.slice(0,300),'')}catch(e){}
+ try{esFala(er.length?'Fechamento do dia concluído, mas '+(er.length>1?er.length+' itens precisam':'um item precisa')+' de atenção.':'Fechamento do dia concluído.')}catch(e){}}
+async function fdsAcompanha(){if(window.__fdsAc)return;window.__fdsAc=1;const t0=Date.now();try{
+ while(Date.now()-t0<15*60000){const F=fdsLe();if(!F||F.fim)break;const need=F.P.filter(p=>(p.k==='bk'||p.k==='grp')&&p.st==='r');if(!need.length)break;
+  try{const j=await tfx('fd_st');if(need.some(p=>p.k==='bk')&&!(+j.bk>0))fdsSet('bk','ok','salvo em KFLmulti › Controle › Backup');if(need.some(p=>p.k==='grp')&&!(+j.rel>0))fdsSet('grp','ok','enviado pelo espectador')}catch(e){}
+  await new Promise(r=>setTimeout(r,20000))}
+ const F=fdsLe();if(F&&!F.fim){if(F.P.find(p=>p.k==='bk'&&p.st==='r'))fdsSet('bk','err','o PC não salvou em 15 min (o PC e o Google Drive estão ligados?)');if(F.P.find(p=>p.k==='grp'&&p.st==='r'))fdsSet('grp','err','o espectador não mandou em 15 min: toque em VER RELATÓRIO e envie')}}finally{window.__fdsAc=0}}
+setTimeout(()=>{try{const F=fdsLe();if(!F)return;if(Date.now()-F.ts>12*3600000){fdsFecha();return}
+ if(!F.fim){F.P.forEach(p=>{if(p.k==='nfe'&&p.st==='r'){p.st='err';p.d='o app recarregou no meio: emita em sequência pelo app'}});fdsGrava(F);fdsMostra(F);fdsAcompanha();fdsFim()}else fdsMostra(F)}catch(e){}},4000);
 /* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
 (function(){if(!window.KFLAPK)return;const Lc=localStorage;
  setInterval(async()=>{try{if(cur==='login'||!window.S_OK||window.FDAUTO===2)return;const d=new Date(),hm=d.getHours()*60+d.getMinutes(),hj=iso(d);if((S.fechado||'')>=hj||pendDia())return;
@@ -2665,7 +2694,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=262;
+const VERSAO=263;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
