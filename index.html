@@ -924,17 +924,17 @@ const envDia=run(async()=>{if(!await fila0()){['nfp','rel','bk','grp','nfe'].for
 const FDS_K='fdPassos';
 function fdsLe(){try{return JSON.parse(localStorage.getItem(FDS_K)||'null')}catch(e){return null}}
 function fdsGrava(F){try{localStorage.setItem(FDS_K,JSON.stringify(F))}catch(e){}}
-function fdsIni(ref){const F={ref,ts:Date.now(),fim:0,P:[['pau','Pausar os clientes'],['nfp','Mandar as NFs para a planilha'],['rel','Gerar o relatório do dia'],['bk','Backup no Google Drive do PC'],['grp','Relatório no grupo Nfs'],['nfe','Emitir as notas fiscais']].map(([k,t])=>({k,t,st:'w',d:''}))};fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: janela aberta ('+ref+')');return F}
+function fdsIni(ref){const F={ref,ts:Date.now(),fim:0,P:[['pau','Pausar os clientes'],['nfp','Mandar as NFs para a planilha'],['rel','Gerar o relatório do dia'],['bk','Backup no Google Drive do PC'],['grp','Relatório no grupo Nfs'],['nfe','Emitir as notas fiscais']].map(([k,t])=>({k,t,st:'w',d:''}))};fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: janela aberta ('+ref+')');try{window.KFLAPK&&KFLAPK.abrirSeBloqueada&&KFLAPK.abrirSeBloqueada()}catch(e){}return F}
 function fdsSet(k,st,d){const F=fdsLe();if(!F||F.fim)return;const p=F.P.find(x=>x.k===k);if(!p)return;if(p.st===st&&(d==null||p.d===d))return;p.st=st;if(d!=null)p.d=d;fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: '+p.t+' → '+st+(p.d?' ('+p.d+')':''));fdsFim()}
 function fdsMostra(F){F=F||fdsLe();let el=document.getElementById('fdsj');if(!F){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='fdsj';el.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
  const ic={w:'⏳',r:'🔄',ok:'✅',err:'⚠️',skip:'➖'};
  el.innerHTML='<div style="background:#1e1e1e;color:#fff;border-radius:18px;max-width:440px;width:100%;padding:18px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:92vh;overflow:auto"><div style="font-size:20px;font-weight:700;margin-bottom:10px">🌙 Fechamento do dia '+esc(String(F.ref||'').split('-').reverse().slice(0,2).join('/'))+'</div>'+F.P.map(p=>'<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #333"><div style="font-size:20px;width:26px">'+(ic[p.st]||'⏳')+'</div><div style="flex:1"><div style="font-size:16px;'+(p.st==='w'?'color:#999':'')+'">'+esc(p.t)+'</div>'+(p.d?'<div style="font-size:13px;color:'+(p.st==='err'?'#ffb74d':'#aaa')+'">'+esc(p.d)+'</div>':'')+'</div></div>').join('')
   +(F.fim?'<div style="margin-top:12px;display:flex;gap:8px"><button class="bt" style="flex:1;height:48px;background:#455A64" onclick="fdsVerRel()">VER RELATÓRIO</button><button class="bt" style="flex:1;height:48px;background:#2E7D32" onclick="fdsFecha()">CONCLUIR</button></div>':'<div style="font-size:13px;color:#888;margin-top:10px;text-align:center">Pode deixar o app em segundo plano: aviso quando terminar.</div>')+'</div>'}
-function fdsFecha(){try{localStorage.removeItem(FDS_K)}catch(e){}fdsMostra(null);window.__apkL&&__apkL('fechamento: tocou em Concluir')}
-function fdsVerRel(){const t=S.relUlt&&S.relUlt.t;fdsFecha();if(t)txt(t,'RELATÓRIO GERAL DO DIA','oper()')}
+function fdsFecha(){try{localStorage.removeItem(FDS_K)}catch(e){}fdsMostra(null);try{if(window.KFLAPK&&KFLAPK.naTelaBloqueio&&KFLAPK.naTelaBloqueio()&&!document.getElementById('esjan')?.offsetParent)KFLAPK.fecharTela()}catch(e){}window.__apkL&&__apkL('fechamento: tocou em Concluir')}
+function fdsVerRel(){const t=S.relUlt&&S.relUlt.t;try{localStorage.removeItem(FDS_K)}catch(e){}fdsMostra(null);if(t)txt(t,'RELATÓRIO GERAL DO DIA','oper()')}
 function fdsFim(){const F=fdsLe();if(!F||F.fim||F.P.some(p=>p.st==='w'||p.st==='r'))return;F.fim=Date.now();fdsGrava(F);fdsMostra(F);const er=F.P.filter(p=>p.st==='err');
  const tx=er.length?er.map(p=>'⚠ '+p.t+(p.d?': '+p.d:'')).join(' · '):F.P.map(p=>p.k==='bk'?'backup no Drive ✔':p.k==='grp'?'relatório no grupo Nfs ✔':p.k==='rel'?'':p.d).filter(Boolean).join(' · ');
- window.__apkL&&__apkL('fechamento: TERMINOU ('+(er.length?er.length+' com aviso':'tudo certo')+')');
+ /* v264: tela bloqueada → mostra por cima; celular em uso → só a notificação */try{window.KFLAPK&&KFLAPK.abrirSeBloqueada&&KFLAPK.abrirSeBloqueada()}catch(e){}window.__apkL&&__apkL('fechamento: TERMINOU ('+(er.length?er.length+' com aviso':'tudo certo')+')');
  try{KFLAPK.aviso('fdFim'+F.ref,er.length?'🌙 Fechamento concluído — '+er.length+' item(ns) para ver':'🌙 Fechamento do dia concluído',tx.slice(0,300),'')}catch(e){}
  try{esFala(er.length?'Fechamento do dia concluído, mas '+(er.length>1?er.length+' itens precisam':'um item precisa')+' de atenção.':'Fechamento do dia concluído.')}catch(e){}}
 async function fdsAcompanha(){if(window.__fdsAc)return;window.__fdsAc=1;const t0=Date.now();try{
@@ -2694,7 +2694,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=263;
+const VERSAO=264;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
