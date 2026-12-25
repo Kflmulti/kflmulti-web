@@ -84,7 +84,18 @@ try{if(navigator.wakeLock)W(navigator.wakeLock,'request','wakeLock')}catch(e){}
 try{W(navigator,'vibrate','vibrate');W(navigator,'share','share')}catch(e){}
 try{if(crypto.subtle){W(crypto.subtle,'importKey','crypto.importKey');W(crypto.subtle,'deriveBits','crypto.deriveBits')}}catch(e){}
 try{W(window,'matchMedia','matchMedia');W(window,'open','window.open');W(window,'print','print')}catch(e){}
-var nf=0;try{var F0=window.fetch;window.fetch=function(u){if(nf++<15)L('fetch '+String(u&&u.url||u).slice(0,80));return F0.apply(this,arguments)}}catch(e){}
+var ROT=/[?&]a=(list|esp_pend|rev|get|camps_set|esp_cob_set|ag_sync|esp_novos|me|pend|set)\b|BuscaClientes|\/kflmulti-web\/\?_=/;   /* v259: chamadas de rotina só entram no log se falharem */
+try{var F0=window.fetch;window.fetch=function(u){var ur=String(u&&u.url||u),t0=Date.now(),rot=ROT.test(ur);if(!rot)L('→ '+ur.replace(/^https?:\/\/[^/]+/,'').slice(0,90));
+ return F0.apply(this,arguments).then(function(r){if(!r.ok||!rot)L((r.ok?'← ':'✖ HTTP '+r.status+' ')+ur.replace(/^https?:\/\/[^/]+/,'').slice(0,70)+' ('+(Date.now()-t0)+' ms)');return r},function(e){L('✖ falhou '+ur.replace(/^https?:\/\/[^/]+/,'').slice(0,70)+': '+(e&&e.message));throw e})}}catch(e){}
+try{var A0=window.alert;window.alert=function(m){L('ALERTA: '+String(m).replace(/\s+/g,' ').slice(0,300));return A0.apply(this,arguments)};var C0=window.confirm;window.confirm=function(m){var r=C0.apply(this,arguments);L('PERGUNTA: '+String(m).replace(/\s+/g,' ').slice(0,200)+' → '+(r?'SIM':'NÃO'));return r}}catch(e){}
+addEventListener('unhandledrejection',function(e){L('erro JS (promessa): '+String(e.reason&&e.reason.message||e.reason).slice(0,200))});
+addEventListener('load',function(){setTimeout(function(){try{L('versão do app: v'+(typeof VERSAO!=='undefined'?VERSAO:'?'))}catch(e){}
+ function W2(n,f){try{var g=window[n];if(typeof g!=='function'||g.__l)return;var h=function(){try{f.apply(null,arguments)}catch(e){}return g.apply(this,arguments)};h.__l=1;window[n]=h}catch(e){}}
+ W2('vozFala',function(m){L('🔊 fala: '+String(m).replace(/\s+/g,' ').slice(0,220))});
+ W2('esJanFecha',function(){L('comprovante: tocou em Concluir')});
+ W2('esJanWa',function(){L('comprovante: tocou em Abrir conversa')});
+ W2('nfFilaStop',function(){L('NFs: pediu para parar a fila')});
+},1500)});
 addEventListener('error',function(e){L('erro JS: '+(e.message||'')+' @'+(e.lineno||''))});
 addEventListener('DOMContentLoaded',function(){L('DOM pronto')});addEventListener('load',function(){L('load completo')});
 setTimeout(function(){L('1 s depois')},1000);setTimeout(function(){L('3 s depois')},3000);})();</script><script>/* v243: fala (leitura de texto) pelo Android dentro do APK */
@@ -118,7 +129,7 @@ window.__apkSR=function(id,t,d){var o=R[id];if(!o)return;
  if(t==='start'){if(!o._ini){o._ini=1;ev(o,'start',{});ev(o,'audiostart',{})}}
  else if(t==='speechstart'){ev(o,'soundstart',{});ev(o,'speechstart',{})}
  else if(t==='partial'){if(o.interimResults&&d&&d.length)ev(o,'result',res(o,d,false))}
- else if(t==='result'){if(d&&d.length)ev(o,'result',res(o,d,true));else ev(o,'nomatch',{})}
+ else if(t==='result'){try{window.__apkL&&__apkL('🎤 ouviu: '+String(d&&d[0]||'(nada)').slice(0,160))}catch(e){}if(d&&d.length)ev(o,'result',res(o,d,true));else ev(o,'nomatch',{})}
  else if(t==='error'){var e=ERR[d]||'aborted';o._erro=e;if(o.continuous&&!o._para&&(e==='no-speech'))return;ev(o,'error',{error:e,message:'código '+d})}
  else if(t==='end'){FIM=Date.now();delete R[id];if(o.continuous&&!o._para&&o._on&&(!o._erro||o._erro==='no-speech')){o._erro=0;o._vai();return}
    o._on=0;o._erro=0;ev(o,'audioend',{});ev(o,'end',{})}};
@@ -156,7 +167,7 @@ const visto=n=>S.vistos&&S.vistos.d===fm(new Date())&&S.vistos.n.includes(n),ok=
 const vence=()=>ativos().filter(c=>{const d=pd(c.fim);return d&&d<=hoje()}),pend=c=>ok(c)&&c.datapg.trim()&&c.pg.trim();
 const dias=p=>p.includes('SMART')?15:p.includes('ADVANCED')?30:7,valor=p=>(PL.find(x=>x[0]===p)||[0,0])[1];
 const tel=n=>{const d=String(n||'').replace(/\D/g,'');return d.length==11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length==10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:n||''};
-const tela=n=>{cur=n;try{bellUp()}catch(e){}if(n==='v1'&&pc){const p=pc;pc=null;lm<=p.t0?setC(p.L):refrescar(true)}['login','v1','v2','v3','v4','v5','v6'].forEach(x=>$('#'+x).hidden=x!=n);$('#fab').hidden=n=='login';try{fdb(n)}catch(e){}$('#bM').hidden=n!='v1';$('#bG').style.bottom=n=='v1'?'78px':'18px';$('#bV').style.bottom=$('#bG').style.bottom;try{bellUp()}catch(e){}};
+const tela=n=>{window.__apkL&&cur!==n&&__apkL('tela: '+n);cur=n;try{bellUp()}catch(e){}if(n==='v1'&&pc){const p=pc;pc=null;lm<=p.t0?setC(p.L):refrescar(true)}['login','v1','v2','v3','v4','v5','v6'].forEach(x=>$('#'+x).hidden=x!=n);$('#fab').hidden=n=='login';try{fdb(n)}catch(e){}$('#bM').hidden=n!='v1';$('#bG').style.bottom=n=='v1'?'78px':'18px';$('#bV').style.bottom=$('#bG').style.bottom;try{bellUp()}catch(e){}};
 const TO=ms=>{try{return AbortSignal.timeout(ms)}catch(e){}};
 async function est(a,d={}){const r=await fetch('estado.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),signal:TO(20000)});
  if(r.status==401){tela('login');throw Error('login')}const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw Error('Resposta inválida do servidor ('+r.status+'): '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160))}if(j.erro)throw Error(j.erro);return j}
@@ -182,7 +193,7 @@ async function post(f,b,form){lm=Date.now();const it={f,b,form:!!form,n:0,id:Dat
  if(fila().some(x=>x.id===it.id)){setOff(true);toast('Sem conexão — ação guardada ('+fila().length+') e enviada quando voltar');return false}return true}
 let fq=null;function flush(){if(!fq)fq=(async()=>{const L=fila();L.forEach(c=>{if(!c.id)c.id=Date.now()+Math.random()});setF(L);const gone=new Set(),cnt={};let fail=0;for(const c of L){try{await envia(c.f,c.b,c.form);gone.add(c.id)}catch(e){if(e.perm){gone.add(c.id);(window.__perm=window.__perm||[]).push(e.message);continue}c.n=(c.n||0)+1;cnt[c.id]=c.n;fail=1}}
  setF(fila().filter(x=>!gone.has(x.id)).map(x=>(x.id in cnt)?Object.assign(x,{n:cnt[x.id]}):x));if(L.length)setOff(!!fail);if(window.__perm&&window.__perm.length){const m=window.__perm.slice(0,3).join('\n');window.__perm=[];setTimeout(()=>alert('A planilha recusou a alteração:\n'+m),50)}})().finally(()=>{fq=null});return fq}
-let tt;const toast=m=>{try{if(/erro|falh|n[ãa]o foi poss|n[ãa]o consegu|sem conex|recusad/i.test(m))elog(m,'aviso')}catch(e){}$('#ts').textContent=m;$('#ts').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#ts').hidden=true,2200)};
+let tt;const toast=m=>{window.__apkL&&__apkL('aviso na tela: '+String(m).slice(0,160));try{if(/erro|falh|n[ãa]o foi poss|n[ãa]o consegu|sem conex|recusad/i.test(m))elog(m,'aviso')}catch(e){}$('#ts').textContent=m;$('#ts').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#ts').hidden=true,2200)};
 let nb=0;const busy=d=>{nb=Math.max(0,nb+d);$('#ld').hidden=!nb};
 let rdy=Promise.resolve();
 const run=f=>async(...a)=>{busy(1);try{await rdy;await f(...a)}catch(e){if(e.message!='login')alert('Erro: '+e.message)}finally{busy(-1)}};
@@ -880,9 +891,9 @@ const fechaDia=run(async()=>{if(!await fila0())return;let a50='';const nowREF=pe
  const nf=S.nf||[],tot=nf.reduce((a,n)=>a+(num(n.valor)||vp(n.plano)),0);
  const row=(r,i)=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px"><input type="checkbox" id="fd${i}" ${r.on?'checked':''} onchange="fdCnt()" style="width:24px;height:24px;flex:none"><div style="flex:1"><b>${esc(r.c.cliente)}</b><div style="color:#777;font-size:13px">${esc(r.c.plano||'')} · ${esc(r.why)}</div></div></label>`;
  $('#v6').innerHTML=`<h2>🌙 FECHAR O DIA</h2><div class="card" style="line-height:1.5;font-size:14px">Ao confirmar, o app: <b>1)</b> pausa os clientes marcados abaixo, <b>2)</b> envia as NFs do dia para a planilha, <b>3)</b> gera o relatório e abre o WhatsApp.<br>Registre antes os pagamentos que ainda não lançou. Desmarque quem não deve ser pausado.</div>${a50}<div class="card" style="font-size:15px">📄 NFs a enviar: <b>${nf.length}</b> · ${brl(tot)}</div><div style="color:#777;font-size:18px;margin:12px 0 4px">Clientes que serão pausados (<span id="fdn">0</span>)</div>${FDL.map(row).join('')||'<p style="color:#2E7D32;text-align:center">✅ Nenhum cliente para pausar.</p>'}${window.KFLAPK&&!LT?btn('CONFIRMAR (finalizo sozinho às 23:50)','#2E7D32','fdConf()'):btn('CONFIRMAR E ENVIAR TUDO','#2E7D32','fdGo()')}${btn('VOLTAR','#9E9E9E','fdVolta()')}`;tela('v6');scrollTo(0,0);fdCnt()});
-const fdConf=()=>{fdCnt();try{localStorage.setItem('fdDesm',JSON.stringify({d:window.FDREF||iso(new Date()),n:(window.FDL||[]).filter(r=>!r.on).map(r=>r.c.cliente)}))}catch(e){}const n=(window.FDL||[]).filter(r=>r.on).length;toast('Confirmado: às 23:50 finalizo sozinho ('+n+' pausa'+(n==1?'':'s')+')');try{esFala('Confirmado. Às 23 e 50 eu finalizo o dia.')}catch(e){}oper()};   /* v254 (dono 24/12): no APK não existe envio antecipado — o botão só confirma as escolhas */
+const fdConf=()=>{window.__apkL&&__apkL('fechamento: você confirmou as escolhas');fdCnt();try{localStorage.setItem('fdDesm',JSON.stringify({d:window.FDREF||iso(new Date()),n:(window.FDL||[]).filter(r=>!r.on).map(r=>r.c.cliente)}))}catch(e){}const n=(window.FDL||[]).filter(r=>r.on).length;toast('Confirmado: às 23:50 finalizo sozinho ('+n+' pausa'+(n==1?'':'s')+')');try{esFala('Confirmado. Às 23 e 50 eu finalizo o dia.')}catch(e){}oper()};   /* v254 (dono 24/12): no APK não existe envio antecipado — o botão só confirma as escolhas */
 const fdCnt=()=>{(window.FDL||[]).forEach((r,i)=>{const e=$('#fd'+i);if(e)r.on=e.checked});const n=(window.FDL||[]).filter(r=>r.on).length;if($('#fdn'))$('#fdn').textContent=n};
-const fdGo=run(async()=>{window.HDAY=(window.FDREF&&window.FDREF!==iso(new Date()))?window.FDREF:'';const L=(window.FDL||[]).filter((r,i)=>{const e=$('#fd'+i);return e?e.checked:r.on});window.FDP=L.length;let bad=0;
+const fdGo=run(async()=>{window.__apkL&&__apkL('fechamento: envio começou');window.HDAY=(window.FDREF&&window.FDREF!==iso(new Date()))?window.FDREF:'';const L=(window.FDL||[]).filter((r,i)=>{const e=$('#fd'+i);return e?e.checked:r.on});window.FDP=L.length;let bad=0;
  for(let i=0;i<L.length;i++){toast('Pausando '+(i+1)+' de '+L.length+'…');if(!(await pausaCli(L[i].c)))bad++}
  window.HDAY='';if(L.length)await save();
  if(bad&&OFFL)toast('Servidor fora do ar: pausas guardadas para enviar depois');else if(bad&&window.FDAUTO){window.FDAUTO=0;try{KFLAPK.aviso('fdErr'+iso(new Date()),'⚠ Não consegui finalizar o dia',bad+' pausa(s) não chegaram à planilha. As NFs e o relatório NÃO foram enviados — finalize de novo quando a fila esvaziar.','')}catch(e){}esFala('Atenção: não consegui finalizar o dia. Algumas pausas não chegaram na planilha.');return}else if(bad)return alert('Alguns pedidos de pausa não chegaram à planilha agora ('+bad+'). Ficaram na fila e serão reenviados sozinhos. O envio das NFs e do relatório NÃO foi feito.\n\nQuando a fila esvaziar, toque em FECHAR O DIA de novo.');
@@ -1115,7 +1126,7 @@ function nfFilaResumo(fim){const q=NFQ;if(!q||!window.vozFala)return;if(fim!==1&
  window.vozFala(m)}
 /* v158 (dono 06/12): queda de conexão na fila — espera 5 s, 15 s e 30 s e tenta de novo antes de parar */
 async function nfTenta(q,fase,f){const W=[5000,15000,30000];for(let k=0;;k++){try{return await f()}catch(e){if(e.message=='login'||e.srv||k>=W.length)throw e;q.atual=(q.atual||'').split(' · ')[0]+' · conexão caiu: '+fase+' em '+W[k]/1000+' s (tentativa '+(k+2)+' de 4)';try{nfFilaDraw()}catch(_){}await new Promise(r=>setTimeout(r,W[k]))}}}
-const nfFilaGo=(f=>async(p)=>{try{await f(p)}catch(e){if(NFQ)NFQ.on=false;if(e.message!='login')alert('Erro: '+e.message)}})(async(PRV)=>{if(NFQ&&NFQ.on)return;if(PRV&&PRV.ult){const u=PRV.ult;PRV.ult=null;try{const c=await nfx('consultar',{item:u});if(c&&c.em&&c.em.status=='ok')PRV.ok.push({c:u.cliente,n:c.em.numero||'?',v:nfV(u),av:'',cep:''})}catch(e){}}/* v215: a nota que estava saindo na queda é conferida no sistema nacional antes de recomeçar (nunca duplica) */if(PRV){try{await nfLoad()}catch(e){if(e.message=='login')throw e;return nfRecomeca(PRV)}}else await nfLoad();const HM=NFP.modo=='homologacao',itens=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).map(x=>({linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor,k:nfK(x)}));
+const nfFilaGo=(f=>async(p)=>{window.__apkL&&__apkL('NFs: fila de emissão chamada');try{await f(p)}catch(e){if(NFQ)NFQ.on=false;if(e.message!='login')alert('Erro: '+e.message)}})(async(PRV)=>{if(NFQ&&NFQ.on)return;if(PRV&&PRV.ult){const u=PRV.ult;PRV.ult=null;try{const c=await nfx('consultar',{item:u});if(c&&c.em&&c.em.status=='ok')PRV.ok.push({c:u.cliente,n:c.em.numero||'?',v:nfV(u),av:'',cep:''})}catch(e){}}/* v215: a nota que estava saindo na queda é conferida no sistema nacional antes de recomeçar (nunca duplica) */if(PRV){try{await nfLoad()}catch(e){if(e.message=='login')throw e;return nfRecomeca(PRV)}}else await nfLoad();const HM=NFP.modo=='homologacao',itens=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).map(x=>({linha:x.linha,data:x.data,cliente:x.cliente,valor:x.valor,k:nfK(x)}));
  if(!itens.length){if(PRV){NFQ=PRV;PRV.on=false;PRV.atual='';nfBanner();nfFilaDraw();nfFilaResumo(1);if(PRV.voz&&window.vozPergunta)window.vozPergunta();toast(PRV.ok.length+' nota(s) emitida(s)'+(PRV.err.length?' · '+PRV.err.length+' com problema':''));return}toast('Nada para emitir');return nfv()}
  const q=NFQ=PRV?Object.assign(PRV,{on:true,stop:false,hm:HM,itens,i:0,atual:'',reco:'',ult:null,ok0:PRV.ok.length}):{on:true,stop:false,hm:HM,itens,i:0,atual:'',ok:[],err:[],pul:[],mudo:false,voz:!!window.__nfVoz,reco:'',ult:null,ok0:0,rec:0};window.__nfVoz=0;if(cur!=='v6')tela('v6');window.vozCala&&window.vozCala();PRV||nfFal('Começando a emissão de '+itens.length+' nota'+(itens.length==1?'':'s')+(HM?', em teste':'')+'.');let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
  let seg=0;const fz=f=>{q.fase=f;q.t0=Date.now()};q.lf=Date.now();
@@ -2636,7 +2647,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=258;
+const VERSAO=259;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
