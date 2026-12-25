@@ -208,6 +208,7 @@ const waBtn=u=>{let d=document.getElementById('wab');if(!d){d=document.createEle
  d.innerHTML='<div style="margin-bottom:8px;font-weight:700">O Android pede um toque seu para abrir o WhatsApp.</div><button id="wabg" style="font:inherit;font-size:20px;font-weight:700;border:0;border-radius:12px;padding:14px 18px;color:#fff;background:#25D366;width:100%">📲 Abrir WhatsApp</button><button id="wabx" style="font:inherit;font-size:14px;border:0;background:none;color:#666;margin-top:8px">Fechar</button>';d.hidden=false;
  document.getElementById('wabg').onclick=()=>{d.hidden=true;go(u)};document.getElementById('wabx').onclick=()=>{d.hidden=true}};
 const go=u=>{
+ try{if(window.KFLAPK&&KFLAPK.abrirUrlWa&&/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(u)){window.__apkL&&__apkL('WhatsApp: abrindo '+u.slice(0,60));KFLAPK.abrirUrlWa(u);return}}catch(e){}   /* v260: no APK o WhatsApp Business abre pelo Android (o intent:// do navegador não funciona no app) */
  if(/Android/i.test(navigator.userAgent)&&navigator.userActivation&&!navigator.userActivation.isActive){waBtn(u);return}
  try{if(/Android/i.test(navigator.userAgent)){const x=new URL(u);let ph=null;
   if(x.hostname==='wa.me')ph=x.pathname.replace(/\D/g,'');else if(x.hostname==='api.whatsapp.com'&&x.pathname==='/send')ph=x.searchParams.get('phone')||'';
@@ -2647,7 +2648,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=259;
+const VERSAO=260;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
