@@ -880,16 +880,26 @@ const fechaDia=run(async()=>{if(!await fila0())return;let a50='';const nowREF=pe
  const nf=S.nf||[],tot=nf.reduce((a,n)=>a+(num(n.valor)||vp(n.plano)),0);
  const row=(r,i)=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px"><input type="checkbox" id="fd${i}" ${r.on?'checked':''} onchange="fdCnt()" style="width:24px;height:24px;flex:none"><div style="flex:1"><b>${esc(r.c.cliente)}</b><div style="color:#777;font-size:13px">${esc(r.c.plano||'')} · ${esc(r.why)}</div></div></label>`;
  $('#v6').innerHTML=`<h2>🌙 FECHAR O DIA</h2><div class="card" style="line-height:1.5;font-size:14px">Ao confirmar, o app: <b>1)</b> pausa os clientes marcados abaixo, <b>2)</b> envia as NFs do dia para a planilha, <b>3)</b> gera o relatório e abre o WhatsApp.<br>Registre antes os pagamentos que ainda não lançou. Desmarque quem não deve ser pausado.</div>${a50}<div class="card" style="font-size:15px">📄 NFs a enviar: <b>${nf.length}</b> · ${brl(tot)}</div><div style="color:#777;font-size:18px;margin:12px 0 4px">Clientes que serão pausados (<span id="fdn">0</span>)</div>${FDL.map(row).join('')||'<p style="color:#2E7D32;text-align:center">✅ Nenhum cliente para pausar.</p>'}${btn('CONFIRMAR E ENVIAR TUDO','#2E7D32','fdGo()')}${btn('VOLTAR','#9E9E9E','fdVolta()')}`;tela('v6');scrollTo(0,0);fdCnt()});
-const fdCnt=()=>{const n=(window.FDL||[]).filter((r,i)=>$('#fd'+i)&&$('#fd'+i).checked).length;if($('#fdn'))$('#fdn').textContent=n};
-const fdGo=run(async()=>{window.HDAY=(window.FDREF&&window.FDREF!==iso(new Date()))?window.FDREF:'';const L=(window.FDL||[]).filter((r,i)=>$('#fd'+i)&&$('#fd'+i).checked);let bad=0;
+const fdCnt=()=>{(window.FDL||[]).forEach((r,i)=>{const e=$('#fd'+i);if(e)r.on=e.checked});const n=(window.FDL||[]).filter(r=>r.on).length;if($('#fdn'))$('#fdn').textContent=n};
+const fdGo=run(async()=>{window.HDAY=(window.FDREF&&window.FDREF!==iso(new Date()))?window.FDREF:'';const L=(window.FDL||[]).filter((r,i)=>{const e=$('#fd'+i);return e?e.checked:r.on});window.FDP=L.length;let bad=0;
  for(let i=0;i<L.length;i++){toast('Pausando '+(i+1)+' de '+L.length+'…');if(!(await pausaCli(L[i].c)))bad++}
  window.HDAY='';if(L.length)await save();
- if(bad&&OFFL)toast('Servidor fora do ar: pausas guardadas para enviar depois');else if(bad)return alert('Alguns pedidos de pausa não chegaram à planilha agora ('+bad+'). Ficaram na fila e serão reenviados sozinhos. O envio das NFs e do relatório NÃO foi feito.\n\nQuando a fila esvaziar, toque em FECHAR O DIA de novo.');
+ if(bad&&OFFL)toast('Servidor fora do ar: pausas guardadas para enviar depois');else if(bad&&window.FDAUTO){window.FDAUTO=0;try{KFLAPK.aviso('fdErr'+iso(new Date()),'⚠ Não consegui finalizar o dia',bad+' pausa(s) não chegaram à planilha. As NFs e o relatório NÃO foram enviados — finalize de novo quando a fila esvaziar.','')}catch(e){}esFala('Atenção: não consegui finalizar o dia. Algumas pausas não chegaram na planilha.');return}else if(bad)return alert('Alguns pedidos de pausa não chegaram à planilha agora ('+bad+'). Ficaram na fila e serão reenviados sozinhos. O envio das NFs e do relatório NÃO foi feito.\n\nQuando a fila esvaziar, toque em FECHAR O DIA de novo.');
  await envDia()});
 const envDia=run(async()=>{if(!await fila0())return;const REF=window.FDREF||iso(new Date()),d=S.nf.map(n=>({cliente:n.cliente,valor:num(n.valor)||vp(n.plano),data:n.data}));
  if(d.length)await post('NfPlanilha.php',d);
  const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */['nf','renovados','pausados','novos','retornados','pagos','primeira'].forEach(k=>S[k]=[]);S.fechado=REF>(S.fechado||'')?REF:S.fechado;window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);
- try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();txt(t,'RELATÓRIO GERAL DO DIA','oper()');go('https://api.whatsapp.com/send?text='+encodeURIComponent(t))});
+ try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();txt(t,'RELATÓRIO GERAL DO DIA','oper()');
+ if(window.FDAUTO){window.FDAUTO=0;const np=window.FDP||0,nn=d.length;try{KFLAPK.aviso('fdOk'+REF,'🌙 Dia finalizado',np+' cliente(s) pausado(s) · '+nn+' nota(s) enviada(s). Toque para abrir o relatório e enviar no WhatsApp.','')}catch(e){}esFala('Dia finalizado. '+(np?np+(np>1?' clientes pausados':' cliente pausado'):'Nenhum cliente pausado')+', '+(nn?nn+(nn>1?' notas enviadas':' nota enviada'):'nenhuma nota')+'. O relatório está pronto para enviar.');return}
+ go('https://api.whatsapp.com/send?text='+encodeURIComponent(t))});
+/* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
+(function(){if(!window.KFLAPK)return;const Lc=localStorage;
+ setInterval(async()=>{try{if(cur==='login'||!window.S_OK||window.FDAUTO===2)return;const d=new Date(),hm=d.getHours()*60+d.getMinutes(),hj=iso(d);if((S.fechado||'')>=hj||pendDia())return;
+  if(hm>=1420&&hm<1430&&Lc.getItem('fdAv')!==hj){Lc.setItem('fdAv',hj);window.FDAUTO=1;await fechaDia();const R=(window.FDL||[]).filter(r=>r.on),nm=R.slice(0,8).map(r=>r.c.cliente).join(', ');
+    try{KFLAPK.aviso('fdAv'+hj,'🌙 Vou finalizar o dia em 10 minutos',R.length?R.length+' cliente(s) serão pausados: '+nm+(R.length>8?'…':'')+'. Para tirar alguém, abra o app e desmarque.':'Ninguém será pausado.','')}catch(e){}
+    esFala('Daqui a 10 minutos vou finalizar o dia. '+(R.length?(R.length>1?'Serão pausados '+R.length+' clientes.':'Será pausado 1 cliente.'):'Ninguém será pausado.'))}
+  if(hm>=1430&&Lc.getItem('fdGo')!==hj){Lc.setItem('fdGo',hj);window.FDAUTO=1;if(!window.FDL||!window.FDREF)await fechaDia();window.FDAUTO=1;esFala('Finalizando o dia.');await fdGo();const ok_=(S.fechado||'')>=hj;if(window.FDAUTO&&!ok_){try{KFLAPK.aviso('fdErr'+hj,'⚠ Não consegui finalizar o dia','O fechamento automático não terminou (fila de envio pendente ou servidor fora). Abra o app e toque em FECHAR O DIA.','')}catch(e){}esFala('Atenção: não consegui finalizar o dia. Abra o app e finalize manualmente.')}window.FDAUTO=0}
+ }catch(e){window.FDAUTO=0}},20000)})();
 bd();flush();addEventListener('online',flush);setInterval(flush,60000);
 
 /* ===== base: caixa automático da empresa, histórico diário, ajustes ===== */
@@ -2613,7 +2623,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=251;
+const VERSAO=252;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
