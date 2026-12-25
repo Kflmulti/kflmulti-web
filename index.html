@@ -891,7 +891,10 @@ const envDia=run(async()=>{if(!await fila0())return;const REF=window.FDREF||iso(
  if(d.length)await post('NfPlanilha.php',d);
  const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */['nf','renovados','pausados','novos','retornados','pagos','primeira'].forEach(k=>S[k]=[]);S.fechado=REF>(S.fechado||'')?REF:S.fechado;window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);
  try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();txt(t,'RELATÓRIO GERAL DO DIA','oper()');
- if(window.FDAUTO){window.FDAUTO=0;const np=window.FDP||0,nn=d.length;try{KFLAPK.aviso('fdOk'+REF,'🌙 Dia finalizado',np+' cliente(s) pausado(s) · '+nn+' nota(s) enviada(s). Toque para abrir o relatório e enviar no WhatsApp.','')}catch(e){}esFala('Dia finalizado. '+(np?np+(np>1?' clientes pausados':' cliente pausado'):'Nenhum cliente pausado')+', '+(nn?nn+(nn>1?' notas enviadas':' nota enviada'):'nenhuma nota')+'. O relatório está pronto para enviar.');return}
+ if(window.FDAUTO){window.FDAUTO=0;const np=window.FDP||0,nn=d.length;try{KFLAPK.aviso('fdOk'+REF,'🌙 Dia finalizado',np+' cliente(s) pausado(s) · '+nn+' nota(s) enviada(s). Toque para abrir o relatório e enviar no WhatsApp.','')}catch(e){}esFala('Dia finalizado. '+(np?np+(np>1?' clientes pausados':' cliente pausado'):'Nenhum cliente pausado')+', '+(nn?nn+(nn>1?' notas enviadas':' nota enviada'):'nenhuma nota')+'. O relatório está pronto para enviar.');
+  /* v255 (dono 24/12): depois do fechamento automático, emite as NFs liberadas em sequência (a mesma fila que fala nota por nota) */
+  setTimeout(async()=>{try{if(NFQ&&NFQ.on)return;await nfLoad();await nfFilaGo();const q=NFQ;if(q&&!q.on){const ok=q.ok.length-(q.ok0||0),er=q.err.filter(e=>e.c!='—').length;try{KFLAPK.aviso('nfAuto'+REF,'🧾 Notas fiscais emitidas',ok+' nota(s) emitida(s)'+(er?' · '+er+' com problema (veja no app)':''),'')}catch(e){}}}catch(e){try{KFLAPK.aviso('nfAutoErr'+REF,'⚠ Emissão das notas não terminou',String(e&&e.message||e).slice(0,160)+' — abra o app e toque em emitir em sequência.','')}catch(_){}try{esFala('Atenção: a emissão das notas não terminou.')}catch(_){}}},20000);
+  return}
  go('https://api.whatsapp.com/send?text='+encodeURIComponent(t))});
 /* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
 (function(){if(!window.KFLAPK)return;const Lc=localStorage;
@@ -2626,7 +2629,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=254;
+const VERSAO=255;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
