@@ -893,7 +893,14 @@ const envDia=run(async()=>{if(!await fila0())return;const REF=window.FDREF||iso(
  try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();txt(t,'RELATÓRIO GERAL DO DIA','oper()');
  if(window.FDAUTO){window.FDAUTO=0;const np=window.FDP||0,nn=d.length;try{KFLAPK.aviso('fdOk'+REF,'🌙 Dia finalizado',np+' cliente(s) pausado(s) · '+nn+' nota(s) enviada(s). Toque para abrir o relatório e enviar no WhatsApp.','')}catch(e){}esFala('Dia finalizado. '+(np?np+(np>1?' clientes pausados':' cliente pausado'):'Nenhum cliente pausado')+', '+(nn?nn+(nn>1?' notas enviadas':' nota enviada'):'nenhuma nota')+'. O relatório está pronto para enviar.');
   /* v255 (dono 24/12): depois do fechamento automático, emite as NFs liberadas em sequência (a mesma fila que fala nota por nota) */
-  setTimeout(async()=>{try{if(NFQ&&NFQ.on)return;await nfLoad();try{KFLAPK.log('NFs: começando a fila')}catch(e){}await nfFilaGo();try{KFLAPK.log('NFs: fila terminou ('+(NFQ?NFQ.ok.length+' ok, '+NFQ.err.length+' erro':'?')+')')}catch(e){}const q=NFQ;if(q&&!q.on){const ok=q.ok.length-(q.ok0||0),er=q.err.filter(e=>e.c!='—').length;try{KFLAPK.aviso('nfAuto'+REF,'🧾 Notas fiscais emitidas',ok+' nota(s) emitida(s)'+(er?' · '+er+' com problema (veja no app)':''),'')}catch(e){}}}catch(e){try{KFLAPK.aviso('nfAutoErr'+REF,'⚠ Emissão das notas não terminou',String(e&&e.message||e).slice(0,160)+' — abra o app e toque em emitir em sequência.','')}catch(_){}try{esFala('Atenção: a emissão das notas não terminou.')}catch(_){}}},20000);
+  /* v258: a planilha demora para receber as NFs do fechamento — confiro 3 vezes (20 s, 1 min, 2 min) até aparecerem notas liberadas; se nenhuma aparecer, aviso (antes ficava calado) */
+  const nfPode=()=>((NFP&&NFP.linhas)||[]).filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')&&['pronta','lib'].includes(nfSit(x).k)).length;
+  const nfAuto=async t=>{try{if(NFQ&&NFQ.on)return;await nfLoad();const n=nfPode(),tot=((NFP&&NFP.linhas)||[]).filter(x=>!nfF(x)).length;try{KFLAPK.log('NFs: tentativa '+t+' — '+n+' liberada(s) de '+tot+' pendente(s)')}catch(e){}
+    if(!n){if(t<3)return setTimeout(()=>nfAuto(t+1),t==1?40000:60000);try{KFLAPK.aviso('nfAuto'+REF,'🧾 Nenhuma nota liberada para emitir',tot?tot+' nota(s) pendente(s), mas nenhuma liberada (esperando prazo ou com dado faltando). Veja no app.':'Não há notas pendentes.','')}catch(e){}esFala(tot?'Nenhuma nota liberada para emitir agora.':'Não há notas para emitir.');return}
+    try{KFLAPK.log('NFs: começando a fila ('+n+')')}catch(e){}await nfFilaGo();const q=NFQ;try{KFLAPK.log('NFs: fila terminou ('+(q?q.ok.length+' ok, '+q.err.length+' erro':'?')+')')}catch(e){}
+    if(q&&!q.on){const ok=q.ok.length-(q.ok0||0),er=q.err.filter(e=>e.c!='—').length;try{KFLAPK.aviso('nfAuto'+REF,'🧾 Notas fiscais emitidas',ok+' nota(s) emitida(s)'+(er?' · '+er+' com problema (veja no app)':''),'')}catch(e){}}}
+   catch(e){try{KFLAPK.log('NFs: erro '+(e&&e.message))}catch(_){}try{KFLAPK.aviso('nfAutoErr'+REF,'⚠ Emissão das notas não terminou',String(e&&e.message||e).slice(0,160)+' — abra o app e toque em emitir em sequência.','')}catch(_){}try{esFala('Atenção: a emissão das notas não terminou.')}catch(_){}}};
+  setTimeout(()=>nfAuto(1),20000);
   return}
  go('https://api.whatsapp.com/send?text='+encodeURIComponent(t))});
 /* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
@@ -2629,7 +2636,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=257;
+const VERSAO=258;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
