@@ -950,7 +950,7 @@ function cobDesc(cli){const D={a:'lembrete dos 100 reais que vencem amanhã',b:'
  try{const L=ntItens(23),m=L.find(q=>nmEq(q.cli,cli))||L.find(q=>codCli(q.cli)&&codCli(q.cli)===codCli(cli));if(!m)throw 0;
   const h=NTT[m.t].h,G=L.filter(q=>NTT[q.t]&&NTT[q.t].h===h),ts=[...new Set(G.map(q=>q.t))];
   const lab=h===9?'de renovação':h===12?'do meio-dia':h===20?'da noite':'das '+h+' horas',n=G.length;
-  return {lab,tx:'Iniciando as cobranças '+lab+': '+(x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x[x.length-1]:x[0])(ts.map(t=>D[t]||NTT[t].t))+'.'+(n>1?' São '+n+' mensagens.':n?' É 1 mensagem.':'')}}
+  return {lab,tx:'Iniciando as cobranças '+lab+': '+(x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x[x.length-1]:x[0])(ts.map(t=>D[t]||NTT[t].t))+'.'+(n>1?' '+n+' clientes serão cobrados.':n?' 1 cliente será cobrado.':'')}}
  catch(e){return {lab:'',tx:'Iniciando o envio das mensagens de cobrança.'}}}
 /* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
 (function(){if(!window.KFLAPK)return;const Lc=localStorage;
@@ -2702,7 +2702,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=267;
+const VERSAO=268;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3668,7 +3668,7 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
        if(!CB||ag-CB.ult>20*60000){CB={id:'cob'+ag,n:0,ult:ag};const d_=cobDesc(x.cli);CB.lab=d_.lab;try{KFLAPK.aviso(CB.id,'📨 Cobranças '+d_.lab,d_.tx,'')}catch(e){}try{esFala(d_.tx)}catch(e){}window.__apkL&&__apkL('cobranças: '+d_.tx)}
        CB.n++;CB.ult=ag;return}
      PE[x.id]=ag});
-   if(CB&&CB.n&&ag-CB.ult>12*60000){const f_='Cobranças '+(CB.lab?CB.lab+' ':'')+'finalizadas: '+CB.n+' mensage'+(CB.n>1?'ns enviadas':'m enviada')+(CB.err?', '+CB.err+' com problema':'')+'.';try{KFLAPK.aviso(CB.id,'✅ Cobranças finalizadas',f_,'')}catch(e){}try{esFala(f_.replace(/\s+/g,' '))}catch(e){}window.__apkL&&__apkL('cobranças: '+f_);CB=null}
+   if(CB&&CB.n&&ag-CB.ult>12*60000){const f_='Cobranças '+(CB.lab?CB.lab+' ':'')+'finalizadas: '+CB.n+(CB.n>1?' clientes cobrados':' cliente cobrado')+(CB.err?', '+CB.err+' com problema':'')+'.';try{KFLAPK.aviso(CB.id,'✅ Cobranças finalizadas',f_,'')}catch(e){}try{esFala(f_.replace(/\s+/g,' '))}catch(e){}window.__apkL&&__apkL('cobranças: '+f_);CB=null}
    try{CB?localStorage.setItem('apkCob',JSON.stringify(CB)):localStorage.removeItem('apkCob')}catch(e){}
    const nmK=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''),feitos=new Set(L.filter(q=>q&&ag/1000-(+q.ts||0)<1800&&(q.auto||(typeof ESRES!=='undefined'&&ESRES[q.id])||/^✔/.test(q.res||''))).map(q=>nmK(q.cli)));try{(window.__apkFeitos||[]).forEach(f=>{if(ag-f.t<30*60000)feitos.add(f.n)})}catch(e){}
    const ocup=(typeof ESRUN!=='undefined'&&ESRUN)||(typeof ESJ!=='undefined'&&ESJ);   /* v261: enquanto a baixa automática roda ou o cartão está aberto, espero */
