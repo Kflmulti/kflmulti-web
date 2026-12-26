@@ -944,6 +944,14 @@ async function fdsAcompanha(){if(window.__fdsAc)return;window.__fdsAc=1;const t0
  const F=fdsLe();if(F&&!F.fim){if(F.P.find(p=>p.k==='bk'&&p.st==='r'))fdsSet('bk','err','o PC não salvou em 15 min (o PC e o Google Drive estão ligados?)');if(F.P.find(p=>p.k==='grp'&&p.st==='r'))fdsSet('grp','err','o espectador não mandou em 15 min: toque em VER RELATÓRIO e envie')}}finally{window.__fdsAc=0}}
 setTimeout(()=>{try{const F=fdsLe();if(!F)return;if(Date.now()-F.ts>12*3600000){fdsFecha();return}
  if(!F.fim){F.P.forEach(p=>{if(p.k==='nfe'&&p.st==='r'){p.st='err';p.d='o app recarregou no meio: emita em sequência pelo app'}});fdsGrava(F);fdsMostra(F);fdsAcompanha();fdsFim()}else fdsMostra(F)}catch(e){}},4000);
+
+/* v267 (dono 26/12): a notificação e a VOZ dizem qual cobrança começou (renovação, meio-dia, noite…) e quantas são */
+function cobDesc(cli){const D={a:'lembrete dos 100 reais que vencem amanhã',b:'restante de 100 reais',c:'renovação dos planos que vencem hoje',d:'lembrete da renovação ainda sem pagamento',e:'pedido dos dados da nota fiscal',f:'restante de 100 reais que vence hoje ao meio-dia',g:'pagamento em confiança que vence hoje',h:'lembrete do pagamento em confiança'};
+ try{const L=ntItens(23),m=L.find(q=>nmEq(q.cli,cli))||L.find(q=>codCli(q.cli)&&codCli(q.cli)===codCli(cli));if(!m)throw 0;
+  const h=NTT[m.t].h,G=L.filter(q=>NTT[q.t]&&NTT[q.t].h===h),ts=[...new Set(G.map(q=>q.t))];
+  const lab=h===9?'de renovação':h===12?'do meio-dia':h===20?'da noite':'das '+h+' horas',n=G.length;
+  return {lab,tx:'Iniciando as cobranças '+lab+': '+(x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x[x.length-1]:x[0])(ts.map(t=>D[t]||NTT[t].t))+'.'+(n>1?' São '+n+' mensagens.':n?' É 1 mensagem.':'')}}
+ catch(e){return {lab:'',tx:'Iniciando o envio das mensagens de cobrança.'}}}
 /* v252 (dono 24/12): fechamento automático do dia no APK — 23:40 avisa (notificação + voz) com a lista de pausas; 23:50 finaliza sozinho (pausas, NFs, relatório), fala o resultado e deixa o relatório com o botão do WhatsApp */
 (function(){if(!window.KFLAPK)return;const Lc=localStorage;
  setInterval(async()=>{try{if(cur==='login'||!window.S_OK||window.FDAUTO===2)return;const d=new Date(),hm=d.getHours()*60+d.getMinutes(),hj=iso(d);if((S.fechado||'')>=hj||pendDia())return;
@@ -2694,7 +2702,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=266;
+const VERSAO=267;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3656,11 +3664,11 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
    L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(!(+x.ts>lim))return;
      if(x.tp==='cob'){   /* v250 (dono 24/12): cobrança não notifica uma a uma — só "iniciando", "finalizadas" e as que deram problema */
        if(/IGNORAR/.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'🚫 Cobrança não enviada: a conversa tem a etiqueta IGNORAR (não é erro)','')}catch(e){}return}if(/pagou|j[áa] pag|renovou/i.test(x.tx||''))return;   /* v261 (dono 25/12): cobrança cancelada porque o cliente pagou = certo, sem notificação */
-       if(x.st==='cob_falha'||/n[ãa]o enviada/i.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'⚠ Cobrança com problema'+(x.tx?': '+String(x.tx).trim():''),'')}catch(e){}return}
-       if(!CB||ag-CB.ult>20*60000){CB={id:'cob'+ag,n:0,ult:ag};try{KFLAPK.aviso(CB.id,'📨 Cobranças','Iniciando o envio das mensagens de cobrança…','')}catch(e){}}
+       if(x.st==='cob_falha'||/n[ãa]o enviada/i.test(x.tx||'')){if(CB)CB.err=(CB.err||0)+1;try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'⚠ Cobrança com problema'+(x.tx?': '+String(x.tx).trim():''),'')}catch(e){}return}
+       if(!CB||ag-CB.ult>20*60000){CB={id:'cob'+ag,n:0,ult:ag};const d_=cobDesc(x.cli);CB.lab=d_.lab;try{KFLAPK.aviso(CB.id,'📨 Cobranças '+d_.lab,d_.tx,'')}catch(e){}try{esFala(d_.tx)}catch(e){}window.__apkL&&__apkL('cobranças: '+d_.tx)}
        CB.n++;CB.ult=ag;return}
      PE[x.id]=ag});
-   if(CB&&CB.n&&ag-CB.ult>12*60000){try{KFLAPK.aviso(CB.id,'✅ Cobranças finalizadas',CB.n+' mensage'+(CB.n>1?'ns enviadas':'m enviada'),'')}catch(e){}CB=null}
+   if(CB&&CB.n&&ag-CB.ult>12*60000){const f_='Cobranças '+(CB.lab?CB.lab+' ':'')+'finalizadas: '+CB.n+' mensage'+(CB.n>1?'ns enviadas':'m enviada')+(CB.err?', '+CB.err+' com problema':'')+'.';try{KFLAPK.aviso(CB.id,'✅ Cobranças finalizadas',f_,'')}catch(e){}try{esFala(f_.replace(/\s+/g,' '))}catch(e){}window.__apkL&&__apkL('cobranças: '+f_);CB=null}
    try{CB?localStorage.setItem('apkCob',JSON.stringify(CB)):localStorage.removeItem('apkCob')}catch(e){}
    const nmK=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''),feitos=new Set(L.filter(q=>q&&ag/1000-(+q.ts||0)<1800&&(q.auto||(typeof ESRES!=='undefined'&&ESRES[q.id])||/^✔/.test(q.res||''))).map(q=>nmK(q.cli)));try{(window.__apkFeitos||[]).forEach(f=>{if(ag-f.t<30*60000)feitos.add(f.n)})}catch(e){}
    const ocup=(typeof ESRUN!=='undefined'&&ESRUN)||(typeof ESJ!=='undefined'&&ESJ);   /* v261: enquanto a baixa automática roda ou o cartão está aberto, espero */
