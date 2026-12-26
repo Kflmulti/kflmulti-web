@@ -948,7 +948,7 @@ setTimeout(()=>{try{const F=fdsLe();if(!F)return;if(Date.now()-F.ts>12*3600000){
 (function(){if(!window.KFLAPK)return;const Lc=localStorage;
  setInterval(async()=>{try{if(cur==='login'||!window.S_OK||window.FDAUTO===2)return;const d=new Date(),hm=d.getHours()*60+d.getMinutes(),hj=iso(d);if((S.fechado||'')>=hj||pendDia())return;
   if(hm>=1420&&hm<1430&&Lc.getItem('fdAv')!==hj){Lc.setItem('fdAv',hj);window.FDAUTO=1;await fechaDia();try{KFLAPK.log('fechamento: aviso das 23:40 ('+((window.FDL||[]).filter(r=>r.on).length)+' pausas)')}catch(e){}const R=(window.FDL||[]).filter(r=>r.on),nm=R.slice(0,8).map(r=>r.c.cliente).join(', ');
-    try{KFLAPK.aviso('fdAv'+hj,'🌙 Vou finalizar o dia em 10 minutos',R.length?R.length+' cliente(s) serão pausados: '+nm+(R.length>8?'…':'')+'. Para tirar alguém, abra o app e desmarque.':'Ninguém será pausado.','')}catch(e){}
+    try{KFLAPK.abrirSeBloqueada&&KFLAPK.abrirSeBloqueada()}catch(e){}try{KFLAPK.aviso('fdAv'+hj,'🌙 Vou finalizar o dia em 10 minutos',R.length?R.length+' cliente(s) serão pausados: '+nm+(R.length>8?'…':'')+'. Para tirar alguém, abra o app e desmarque.':'Ninguém será pausado.','')}catch(e){}
     esFala('Daqui a 10 minutos vou finalizar o dia. '+(R.length?(R.length>1?'Serão pausados '+R.length+' clientes.':'Será pausado 1 cliente.'):'Ninguém será pausado.'))}
   if(hm>=1430&&Lc.getItem('fdGo')!==hj){Lc.setItem('fdGo',hj);window.FDAUTO=1;if(!window.FDL||!window.FDREF)await fechaDia();window.FDAUTO=1;esFala('Finalizando o dia.');try{KFLAPK.log('fechamento: começou ('+((window.FDL||[]).filter(r=>r.on).length)+' pausas marcadas)')}catch(e){}await fdGo();try{KFLAPK.log('fechamento: '+((S.fechado||'')>=hj?'TERMINOU ✔':'não terminou'))}catch(e){}const ok_=(S.fechado||'')>=hj;if(window.FDAUTO&&!ok_){try{KFLAPK.aviso('fdErr'+hj,'⚠ Não consegui finalizar o dia','O fechamento automático não terminou (fila de envio pendente ou servidor fora). Abra o app e toque em FECHAR O DIA.','')}catch(e){}esFala('Atenção: não consegui finalizar o dia. Abra o app e finalize manualmente.')}window.FDAUTO=0}
  }catch(e){window.FDAUTO=0}},20000)})();
@@ -2694,7 +2694,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(u,600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=265;
+const VERSAO=266;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
