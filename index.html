@@ -1780,6 +1780,10 @@ function esNovo(p){if(ESESCJ)return;ESESCJ=1;try{window.vozFecha&&window.vozFech
  esFala(esNm(c.cliente)+' pagou '+esRs(v)+' com o plano ainda ativo. Renovar o anúncio atual ou criar um novo?')}
 function esNovOk(k){const p=window.__esnov,el=document.getElementById('esesc');if(el){el.hidden=true;el.style.display='none'}ESESCJ=0;window.__esnov=null;if(!p)return;ESNOV[p.x.id]=k;if(k!=='__nao')setTimeout(()=>{try{esAuto()}catch(e){}},300)}
 /* v187 (dono 12/12): a voz narra o que a baixa/renovação automática está fazendo */
+/* v275 (dono 27/12): fala do cliente novo — o código é dito número por número */
+function falaNovo(x){const tx=String(x.tx||''),m=tx.match(/R\$\s*([\d.,]+)/),v=m?parseFloat(m[1].replace(',','.')):50,rs=Math.floor(v)+' reais'+(Math.round(v*100)%100?' e '+(Math.round(v*100)%100)+' centavos':''),nm=String(x.cli||'').trim(),cm=nm.match(/^(.*?)\s*(\d{4,6})$/),nf=cm?cm[1]+', código '+cm[2].split('').join(' '):nm;
+ if(/^\s*✅/.test(tx))return 'Um cliente novo efetuou o pagamento da entrada. Já dei baixa no pagamento de '+rs+' e salvei na agenda como '+nf+'. Vou iniciar o processo de criação da arte e, assim que estiver pronta, envio na conversa da consultora Karla para a conclusão do anúncio do cliente.';
+ return 'Atenção: um cliente novo pagou a entrada de '+rs+', mas '+(/NÃO foi salvo/i.test(tx)?'ainda não consegui salvar o contato na agenda. Vou tentar de novo em 3 minutos.':'não consegui cadastrar nem salvar o contato. Precisa fazer à mão.')}
 function esFala(t){try{if(window.vozFala)window.vozFala(t,.9)}catch(e){}}
 const esNm=n=>String(n||'').trim().replace(/\s*\d{3,6}\s*$/,'');
 const esRs=v=>{v=+v||0;const c=Math.round(v*100)%100;return Math.floor(v)+' reais'+(c?' e '+c+' centavos':'')};
@@ -2728,7 +2732,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=274;
+const VERSAO=275;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3689,6 +3693,7 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
    const lim=Date.now()/1000-3*3600,ag=Date.now();let mud=0;
    let CB;try{CB=JSON.parse(localStorage.getItem('apkCob')||'null')}catch(e){CB=null}
    L.forEach(x=>{if(!x||!x.id||V.includes(x.id))return;V.push(x.id);mud=1;if(!(+x.ts>lim))return;
+     if(x.tp==='novo'){try{esFala(falaNovo(x))}catch(e){}}   /* v275 (dono 27/12): cliente novo pagou → o app fala (baixa, agenda, arte) */
      if(x.tp==='cob'){   /* v250 (dono 24/12): cobrança não notifica uma a uma — só "iniciando", "finalizadas" e as que deram problema */
        if(/IGNORAR/.test(x.tx||'')){try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'🚫 Cobrança não enviada: a conversa tem a etiqueta IGNORAR (não é erro)','')}catch(e){}return}if(/pagou|j[áa] pag|renovou/i.test(x.tx||''))return;   /* v261 (dono 25/12): cobrança cancelada porque o cliente pagou = certo, sem notificação */
        if(x.st==='cob_falha'||/n[ãa]o enviada/i.test(x.tx||'')){if(CB)CB.err=(CB.err||0)+1;try{KFLAPK.aviso(String(x.id),String(x.cli||'Cobrança').trim(),'⚠ Cobrança com problema'+(x.tx?': '+String(x.tx).trim():''),'')}catch(e){}return}
