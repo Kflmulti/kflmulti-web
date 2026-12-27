@@ -135,7 +135,8 @@ window.__apkSR=function(id,t,d){var o=R[id];if(!o)return;
    o._on=0;o._erro=0;ev(o,'audioend',{});ev(o,'end',{})}};
 window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script><script>(()=>{const M=()=>{try{return localStorage.getItem('kfl_tema')||'a'}catch(e){return 'a'}},A=()=>{const m=M(),d=m==='e'||(m==='a'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'d':'l';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#000000':'#512BD4'};window.temaAp=A;A();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',A)}catch(e){}})()</script><style>/* v271 (dono 26/12): app atrás da bolha não desenha nada (bateria) */html.kflbg *,html.kflbg *::before,html.kflbg *::after{animation-play-state:paused!important;transition:none!important}html.kflbg body{visibility:hidden}</style>
 <script>/* v272 (dono 26/12): com o app atrás da bolha, erro de internet que se resolve sozinho não vira notificação */(()=>{const A=window.alert.bind(window);window.alert=m=>{try{if(window.KFL_BG===1&&/Failed to fetch|NetworkError|Load failed|sem internet|sem conex|timeout|tempo esgotado/i.test(String(m)))return}catch(e){}return A(m)}})();</script>
-<script>window.kflFundo=b=>{try{document.documentElement.classList.toggle('kflbg',!!b)}catch(e){}};</script>
+<script>/* v274 (dono 27/12): das 0h às 8h as consultas ao servidor rodam 1 vez por hora (bateria); de dia, normal */window.kNoite=k=>{try{if(new Date().getHours()>=8)return true;const t=Date.now(),L=window.__kn||(window.__kn={});if(t-(L[k]||0)<36e5-5000)return false;L[k]=t;return true}catch(e){return true}};
+window.kflFundo=b=>{try{document.documentElement.classList.toggle('kflbg',!!b)}catch(e){}};</script>
 </head><body><div id="fdb" hidden style="position:fixed;inset:0;z-index:100000;background:#F5F7FB;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center"><div style="font-size:44px">🌙</div><h2 id="fdt" style="margin:8px 0">Dia anterior sem finalizar</h2><div id="fdx" style="font-size:16px;line-height:1.5;color:#444;max-width:340px"></div><button id="fdbt" class="bg" style="background:#2E7D32;max-width:340px;margin-top:22px" onclick="fdIr()">FINALIZAR DIA</button></div><span id="bd" onclick="flush()"></span><main>
 <div id="login" hidden><h3>KFLMULTI</h3><input id="pw" type="password" placeholder="Senha"><label style="display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 8px;color:#444"><input type="checkbox" id="lg" checked style="width:20px;height:20px;margin:0"> Manter conectado neste aparelho</label><button class="bg" id="bl" style="background:#1976D2">ENTRAR</button></div>
 <div id="v1" hidden>
@@ -226,7 +227,7 @@ const getE=async()=>{const r=await est('get');const rv=r.rev==null?null:+r.rev;l
 async function conflito(){SO=false;dirty=false;try{localStorage.setItem(LD,'0')}catch(e){}bd();let g=false;try{await Promise.race([est('lost',{b:b64(JSON.stringify(S))}),new Promise((_,r)=>setTimeout(r,8000))]);g=true}catch(e){}const pd_=espPend();if(pd_.length)try{localStorage.setItem('kfl_perdido',JSON.stringify(pd_))}catch(e){}
  /* v272 (dono 26/12): sem ações perdidas, não avisa (o app só recarrega sozinho) */if(pd_.length)alert((pd_.length?'❌ ESTAS AÇÕES AUTOMÁTICAS NÃO FICARAM SALVAS NO APP (refaça à mão; a planilha e a mensagem ao cliente já foram feitas):\n• '+pd_.map(x=>x.t).join('\n• ')+'\n\n':'')+'⚠ OUTRO APARELHO (OU ABA) ALTEROU OS DADOS\n\nPara não apagar o trabalho do outro, este salvamento foi recusado e nada foi sobrescrito. O app vai recarregar com a versão do servidor.'+(g?'\n\nGuardei uma cópia do que este aparelho tinha: no menu BACKUP, procure "Conflito…" caso falte algo.':'')+'\n\nConfira o que você fez há pouco e refaça o que faltar.');location.reload()}
 let revChk=0;async function revConf(){try{if(document.hidden||dirty||!SO||REV==null||cur==='login'||Date.now()-revChk<15000)return;revChk=Date.now();const r=await est('rev');if(r.rev!=null&&+r.rev!==REV&&!dirty){if(cur==='v1')refrescar();else location.reload()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)revConf()});setInterval(revConf,120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revConf()});setInterval(()=>{kNoite('rev')&&revConf()},120000);
 /* v154: UMA JANELA SÓ — o app instalado e uma aba do Chrome no mesmo celular são duas cópias; as duas trabalhavam sozinhas (esAuto, cobranças)
    e uma atropelava a outra (Escola 018046 26/11: a renovação automática gravou a planilha e o salvamento foi recusado). Agora só a janela
    que você está vendo trabalha; a outra fica parada (não salva, não roda nada automático) com o botão USAR AQUI. */
@@ -1105,7 +1106,7 @@ function nfBanner(){const e=$('#nb');if(!e)return;const{n,ant}=NFC,d=diasFimMes(
  let fx=nfs;/* v166 (dono 08/12): sem a faixa '🔔 mensagens para enviar' — elas ficam só no sininho */if(!t){const ap=amrPend();if(ap.length){t='📑 AMR de '+amrNome(amrMes(ap[0]))+' pronta — toque para gerar';fx=()=>amr(ap[0])}/* v178ah (dono 10/12): sem a faixa dos R$ 50 vencidos — o FECHAR O DIA lança sozinho; a tela continua no botão do menu */}e.onclick=fx;e.hidden=!t;e.textContent=t;e.className=c}
 async function nfLoad(){const j=await nfx('pend');NFP=j;nfT=Date.now();nfCount();return j}
 function nfBg(){if(!NFP||Date.now()-nfT>12e5)nfLoad().catch(()=>{})}
-setInterval(()=>{if(cur!=='login')nfBg();nfBanner()},6e4);
+setInterval(()=>{if(cur!=='login'&&kNoite('nf'))nfBg();nfBanner()},6e4);
 const nfs=run(async()=>{await nfLoad();nfv()});
 let NFS_PR=false;const nfPr=()=>{NFS_PR=!NFS_PR;nfv()};
 function nfv(){const L=NFP.linhas,pr=L.filter(x=>!nfF(x)),mA=pr.filter(mesAtual),an=pr.filter(x=>!mesAtual(x)),sm=L.filter(nfF),pf=a=>NFS_PR?a.filter(x=>x.status==='ok'):a,nPr=pr.filter(x=>x.status==='ok').length,d=diasFimMes(),EM=NFP.modo!='simulacao',HM=NFP.modo=='homologacao';
@@ -1664,7 +1665,7 @@ function esFaixa(n){let f=document.getElementById('esfx');if(f)f.style.display='
  if(!f){f=document.createElement('div');f.id='esfx';f.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:99970;background:#6A1B9A;color:#fff;border-radius:12px;padding:12px 14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;cursor:pointer';f.onclick=()=>esJanAv();document.body.appendChild(f)}
  f.innerHTML='<span style="flex:1">🤖 '+n+' novidade'+(n>1?'s':'')+' do espectador</span><span style="background:#fff;color:#6A1B9A;border-radius:8px;padding:6px 10px">VER</span>';f.style.display='flex'}
 const ESN={k:null};
-setInterval(async()=>{try{if(cur==='login'||document.hidden||ESRUN||ESJ)return;/* v270 (dono 26/12): bateria — 1 min de dia, 2 min das 0h às 8h */{const ag=Date.now(),iv=new Date().getHours()<8?12e4:6e4;if(ag-(ESN.t||0)<iv-3000)return;ESN.t=ag}const j=await tfx('esp_novos');if(TF&&j.vivo){TF.evivo=TF.evivo||{};TF.evivo.ts=j.vivo;try{esVivoUp()}catch(e){}}/* v167: sinal do espectador a cada 20 s */const k=j.n+'|'+j.ult;
+setInterval(async()=>{try{if(cur==='login'||document.hidden||ESRUN||ESJ)return;/* v270 (dono 26/12): bateria — 1 min de dia, 2 min das 0h às 8h */{const ag=Date.now(),iv=new Date().getHours()<8?36e5:6e4;if(ag-(ESN.t||0)<iv-3000)return;ESN.t=ag}/* v274: das 0h às 8h, 1 vez por hora */const j=await tfx('esp_novos');if(TF&&j.vivo){TF.evivo=TF.evivo||{};TF.evivo.ts=j.vivo;try{esVivoUp()}catch(e){}}/* v167: sinal do espectador a cada 20 s */const k=j.n+'|'+j.ult;
  if(ESN.k===null){ESN.k=k;return}if(k===ESN.k)return;const mais=ESN.k===''||j.ult>(+String(ESN.k).split('|')[1]||0);ESN.k=k;
  await tfLoad();try{bellUp()}catch(e){}
  if(cur==='v6'&&$('#ntroot')){nt();esFaixa(0)}else if(mais&&j.n>0)esFaixa(j.n)}catch(e){}},20000);
@@ -2047,7 +2048,7 @@ const amrSug=run(async()=>{const F=S.fixos=S.fixos||[],jt=F.find(f=>(f.sc||'P')=
  await save();toast('Fixos ajustados ✔');amrCfg()});
 /* ---- aba sempre em dia (opcional) ---- */
 async function amrAutoRun(){if(!S||!S.amrAuto||cur==='login'||amrPend().length||window.__amrb)return;const k=amrKey(S.mes||'');if(!k)return;if(!((S.amrDt||0)>(S.amrTs||0)||Date.now()-(S.amrTs||0)>36e5))return;window.__amrb=1;try{await amrEnv(k);save()}catch(e){}finally{window.__amrb=0}}
-setInterval(()=>{try{amrAutoRun()}catch(e){}},3e5);
+setInterval(()=>{try{kNoite('amr')&&amrAutoRun()}catch(e){}},3e5);
 
 /* ===== v8: Anúncios Meta (campanhas, origem, custo por venda, mapa e sugestão de cidades) ===== */
 const MTN={L:'Ligação/consultor',I:'Indicação',O:'Outro'},MTC=['#6A1B9A','#1976D2','#E65100','#2E7D32','#455A64','#AD1457'];
@@ -2727,7 +2728,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=273;
+const VERSAO=274;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -2738,7 +2739,7 @@ const VERSAO=273;
  const check=async()=>{try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VERSAO=(\d+)/);if(m&&+m[1]>VERSAO){novo=+m[1];if(isV1())msg('🔄 Nova versão '+novo+' disponível — toque para atualizar','#512BD4',atualizar,0)}}catch(e){}};
  let shown=0;setInterval(()=>{if(window.KFL_BG===1)return;lb.hidden=!isV1();if(isV1()&&!shown){shown=1;let ant=null;try{ant=localStorage.getItem(K)}catch(e){}if(String(ant)!==String(VERSAO)){msg('✅ Atualizado para a versão '+VERSAO,'#2E7D32',null,8000);try{localStorage.setItem(K,String(VERSAO))}catch(e){}}}
   if(novo&&isV1()&&bn.hidden)msg('🔄 Nova versão '+novo+' disponível — toque para atualizar','#512BD4',atualizar,0)},1000);
- setTimeout(check,4000);setInterval(check,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ setTimeout(check,4000);setInterval(()=>{kNoite('ver')&&check()},600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
 <script>window.__apkL&&__apkL("antes da voz");</script><script id="vz">/* ===== CONTROLE POR VOZ (🎤 ao lado do G) ===== */
@@ -3705,6 +3706,6 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
    Object.values(G).forEach(g=>{try{KFLAPK.aviso(String(g.id),g.tit,g.tx.join(' · '),g.tel)}catch(e){}});
    if(mud){V=V.slice(-400);localStorage.setItem(K_,JSON.stringify(V));try{localStorage.setItem(PK_,JSON.stringify(PE))}catch(e){}}}catch(e){}};
  setInterval(tick,15000);setTimeout(tick,8000);
- setInterval(()=>{try{if(cur!=='login')tfLoad()}catch(e){}},12e4);/* v270: tarefas a cada 2 min (bateria) */
+ setInterval(()=>{try{if(cur!=='login'&&kNoite('tf'))tfLoad()}catch(e){}},12e4);/* v270: tarefas a cada 2 min (bateria) */
 })();
 </script><script>window.__apkL&&__apkL("fim dos scripts");</script></body></html>
