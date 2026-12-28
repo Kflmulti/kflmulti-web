@@ -930,7 +930,9 @@ const FDS_K='fdPassos';
 function fdsLe(){try{return JSON.parse(localStorage.getItem(FDS_K)||'null')}catch(e){return null}}
 function fdsGrava(F){try{localStorage.setItem(FDS_K,JSON.stringify(F))}catch(e){}}
 function fdsIni(ref){const F={ref,ts:Date.now(),fim:0,P:[['pau','Pausar os clientes'],['nfp','Mandar as NFs para a planilha'],['rel','Gerar o relatório do dia'],['bk','Backup no Google Drive do PC'],['grp','Relatório no grupo Nfs'],['nfe','Emitir as notas fiscais']].map(([k,t])=>({k,t,st:'w',d:''}))};fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: janela aberta ('+ref+')');try{window.KFLAPK&&KFLAPK.abrirSeBloqueada&&KFLAPK.abrirSeBloqueada()}catch(e){}return F}
-function fdsSet(k,st,d){const F=fdsLe();if(!F||F.fim)return;const p=F.P.find(x=>x.k===k);if(!p)return;if(p.st===st&&(d==null||p.d===d))return;p.st=st;if(d!=null)p.d=d;fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: '+p.t+' → '+st+(p.d?' ('+p.d+')':''));fdsFim()}
+/* v276 (dono 27/12): no fechamento, o app FALA cada passo quando começa ("vou fazer") */
+const FDS_FALA={pau:'Vou pausar agora os clientes de hoje.',nfp:'Vou enviar agora as notas fiscais para a planilha.',rel:'Vou gerar agora o relatório do dia.',bk:'Vou fazer agora o backup no Drive do PC.',grp:'Vou enviar agora o relatório no grupo Nfs.',nfe:'Vou emitir agora as notas fiscais.'};
+function fdsSet(k,st,d){const F=fdsLe();if(!F||F.fim)return;const p=F.P.find(x=>x.k===k);if(!p)return;if(p.st===st&&(d==null||p.d===d))return;if(st==='r'&&p.st!=='r'&&FDS_FALA[k])try{esFala(FDS_FALA[k])}catch(e){}p.st=st;if(d!=null)p.d=d;fdsGrava(F);fdsMostra(F);window.__apkL&&__apkL('fechamento: '+p.t+' → '+st+(p.d?' ('+p.d+')':''));fdsFim()}
 function fdsMostra(F){F=F||fdsLe();let el=document.getElementById('fdsj');if(!F){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='fdsj';el.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
  const ic={w:'⏳',r:'🔄',ok:'✅',err:'⚠️',skip:'➖'};
  el.innerHTML='<div style="background:#1e1e1e;color:#fff;border-radius:18px;max-width:440px;width:100%;padding:18px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:92vh;overflow:auto"><div style="font-size:20px;font-weight:700;margin-bottom:10px">🌙 Fechamento do dia '+esc(String(F.ref||'').split('-').reverse().slice(0,2).join('/'))+'</div>'+F.P.map(p=>'<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #333"><div style="font-size:20px;width:26px">'+(ic[p.st]||'⏳')+'</div><div style="flex:1"><div style="font-size:16px;'+(p.st==='w'?'color:#999':'')+'">'+esc(p.t)+'</div>'+(p.d?'<div style="font-size:13px;color:'+(p.st==='err'?'#ffb74d':'#aaa')+'">'+esc(p.d)+'</div>':'')+'</div></div>').join('')
@@ -2732,7 +2734,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=275;
+const VERSAO=276;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
