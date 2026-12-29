@@ -414,8 +414,8 @@ async function abrSeq(){ABR.P=[];ABR.t0=Date.now();ABR.on=0;ABR.skip=0;ABR.fimJ=
   abrF('es','ok',cand.length+' comprovante'+(cand.length>1?'s':'')+' para baixa/renovação: '+cand.map(x=>String(x.cli||'').trim()).join(', '));
   tk=setInterval(()=>{if(!ABR.on){clearInterval(tk);return}abrVoz();if(Date.now()-ABR.t0>60000)ABR.skip=1;abrJan()},1000);
   abrP('cp','Baixas e renovações pelos comprovantes');const t1=Date.now();ESTRY=0;
-  while(ABR.on&&Date.now()-t1<180000){if(ESRUN||ESJ||ESESCJ){abrDet('cp',ESESCJ?'esperando você escolher o anúncio':ESJ?'toque em CONCLUIR na janela das ações automáticas':'executando…');await abrSl(500);continue}
-   if(cur!=='v1'){tela('v1');lista()}await esAuto();await abrSl(400);if(ESRUN||ESJ||ESESCJ)continue;
+  while(ABR.on&&Date.now()-t1<180000){if(ESRUN||(ESJ&&!ESJ.fim)||ESESCJ){abrDet('cp',ESESCJ?'esperando você escolher o anúncio':ESJ?'toque em CONCLUIR na janela das ações automáticas':'executando…');await abrSl(500);continue}
+   if(cur!=='v1'){tela('v1');lista()}await esAuto();await abrSl(400);if(ESRUN||(ESJ&&!ESJ.fim)||ESESCJ)continue;
    if(ESMOT0){abrDet('cp',ESMOT0);await abrSl(1500);continue}break}
   if(!ABR.on)return;const L=cand.map(x=>{const y=esL().find(z=>z.id===x.id)||x,r_=ESRES[y.id]||y.res||x.res||'',ok_=/^✔/.test(r_);return{ok_,t:String(y.cli||'').trim()+': '+(r_||ESMOT[y.id]||'não fiz (sem motivo registrado)')}});
   abrF('cp',L.every(z=>z.ok_)?'ok':'err',L.filter(z=>z.ok_).length+' de '+L.length+' feito'+(L.length>1?'s':''));
@@ -1789,7 +1789,7 @@ function falaNovo(x){const tx=String(x.tx||''),m=tx.match(/R\$\s*([\d.,]+)/),v=m
 function esFala(t){try{if(window.vozFala)window.vozFala(t,.9)}catch(e){}}
 const esNm=n=>String(n||'').trim().replace(/\s*\d{3,6}\s*$/,'');
 const esRs=v=>{v=+v||0;const c=Math.round(v*100)%100;return Math.floor(v)+' reais'+(c?' e '+c+' centavos':'')};
-async function esAuto(){ESMOT0=ESRUN?'outra ação automática já está rodando':ESJ?'a janela de ações automáticas está aberta':ESESCJ?'esperando você escolher o anúncio':INST.pas?'o app está aberto em outra janela (esta está parada)':document.hidden?'app em segundo plano':!C.length?'a lista de clientes ainda não carregou':!['v1','v4','v6'].includes(cur)?'só roda na tela inicial, Lançamentos ou Notificações':'';if(ESMOT0)return;if(!INST.ok){ESMOT0='conferindo se esta é a janela principal';esRetry();return}const lim=Date.now()/1000-2*86400,A=S.esA||{},h=hoje();
+async function esAuto(){ESMOT0=ESRUN?'outra ação automática já está rodando':ESJ&&!ESJ.fim?'a janela de ações automáticas está aberta':ESESCJ?'esperando você escolher o anúncio':INST.pas?'o app está aberto em outra janela (esta está parada)':document.hidden?'app em segundo plano':!C.length?'a lista de clientes ainda não carregou':!['v1','v4','v6'].includes(cur)?'só roda na tela inicial, Lançamentos ou Notificações':'';if(ESMOT0)return;if(!INST.ok){ESMOT0='conferindo se esta é a janela principal';esRetry();return}const lim=Date.now()/1000-2*86400,A=S.esA||{},h=hoje();
  const J=[],PG=[],PP=[],PN=[];esL().forEach(x=>{if(x.st!=='base')return;const M_=t=>{ESMOT[x.id]=t};if(x.auto)return M_('já processado antes');if(A[x.id])return M_('já feito neste aparelho');if(!(x.ts>lim))return M_('comprovante com mais de 2 dias: não faço sozinho');if(!(+x.v>0))return M_('comprovante sem valor');let i=C.findIndex(c=>nmEq(c.cliente,x.cli));if(i<0)return M_('não achei na planilha um cliente com o nome exato "'+String(x.cli||'').trim()+'"');
   const ir_=esIrmaos(C[i].cliente),e_=ESESC[x.id];if(ir_.length>1){if(e_==='__nao')return M_('você tocou em AGORA NÃO na escolha do anúncio (pergunto de novo quando reabrir o app)');if(!e_){M_('esperando você escolher qual anúncio renovar');PG.push({x,ir:ir_});return}const i2=C.findIndex(c=>nmEq(c.cliente,e_));if(i2<0)return M_('não achei o anúncio escolhido');i=i2}   /* v178bn (dono 10/12): cliente com 2+ anúncios (mesmo nome, código muda só o 1º número) → o dono escolhe qual renovar */
   const c=C[i],v=+x.v;let tipo='',pl='',reat=false;
@@ -1808,11 +1808,11 @@ async function esAuto(){ESMOT0=ESRUN?'outra ação automática já está rodando
   const rv_=await est('rev');if(rv_.rev!=null&&+rv_.rev!==REV){ESMOT0='a planilha mudou em outro aparelho: atualizei e confiro de novo';ESRUN=0;if(!dirty){toast('🔄 Atualizando antes da ação automática…');if(cur==='v1')await refrescar();else{location.reload();return}}esRetry();return}}catch(e){ESMOT0='sem resposta do servidor ao conferir a planilha';ESRUN=0;esRetry();return}
  if(INST.pas||document.hidden){ESMOT0='o app saiu da tela ou está em outra janela';ESRUN=0;return}
  ESTRY=0;
-const vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo==='novo'?'novo anúncio '+esNovoNome(j.c)+' '+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…':j.tipo==='parc'?'renovação em confiança: '+brl(j.v)+' de '+brl(+j.x.esp||150)+'…':j.tipo==='baixa'?'baixa de '+brl(j.v)+'…':j.tipo==='baixap'?'baixa parcial de '+brl(j.v)+' (dívida de '+brl(num(j.c.pg))+')…':(j.reat?'reativação ':'renovação ')+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…',st:'run',i:j.i,v:j.v,tipo:j.tipo,tel:ntFone(j.c)}));ESJ={L:R,volta:null};esJan(R,0);let fez=0;esFala(J.length>1?'Encontrei '+J.length+' pagamentos para lançar.':'Encontrei um pagamento para lançar.');
+const ESJ0=ESJ&&ESJ.fim?ESJ:null,vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo==='novo'?'novo anúncio '+esNovoNome(j.c)+' '+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…':j.tipo==='parc'?'renovação em confiança: '+brl(j.v)+' de '+brl(+j.x.esp||150)+'…':j.tipo==='baixa'?'baixa de '+brl(j.v)+'…':j.tipo==='baixap'?'baixa parcial de '+brl(j.v)+' (dívida de '+brl(num(j.c.pg))+')…':(j.reat?'reativação ':'renovação ')+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…',st:'run',i:j.i,v:j.v,tipo:j.tipo,tel:ntFone(j.c)}));ESJ={L:(ESJ0?ESJ0.L:[]).concat(R),volta:ESJ0?ESJ0.volta:null,v0:ESJ0?ESJ0.v0:1};esJan(ESJ.L,0);let fez=0;esFala(J.length>1?'Encontrei '+J.length+' pagamentos para lançar.':'Encontrei um pagamento para lançar.');
  try{for(let k=0;k<J.length;k++){const {x,i,c,tipo,pl,reat,v}=J[k],r=R[k];
   esFala(tipo==='novo'?'Registrando o novo anúncio de '+esNm(c.cliente)+', '+esRs(v)+'.':(tipo==='baixa'?'Dando baixa de '+esRs(v)+' de ':tipo==='baixap'?'Dando baixa parcial de '+esRs(v)+' de ':tipo==='parc'?'Renovando em confiança, com '+esRs(v)+', o plano de ':(reat?'Reativando':'Renovando')+' o plano de ')+esNm(c.cliente)+(tipo==='ren'?', '+esRs(v):'')+'.');
   let cl=null;try{cl=await tfx('esp_av_auto',{id:x.id,res:'aplicando…'})}catch(e){}
-  if(!cl||!cl.ok){r.st='err';r.tx=cl&&cl.dup?'já tinha sido feito em outro aparelho':'sem conexão com o servidor: não fiz nada';if(cl&&cl.dup)r.st='ok';esJan(R,0);continue}
+  if(!cl||!cl.ok){r.st='err';r.tx=cl&&cl.dup?'já tinha sido feito em outro aparelho':'sem conexão com o servidor: não fiz nada';if(cl&&cl.dup)r.st='ok';esJan(ESJ.L,0);continue}
   (S.esA=S.esA||{})[x.id]=Date.now();Object.keys(S.esA).forEach(q=>{if(S.esA[q]<Date.now()-20*864e5)delete S.esA[q]});
   const cv=()=>C.find(z=>nmEq(z.cliente,c.cliente))||c;   /* v196 (dono 17/12, Pizzaria 023150): a lista pode ser recarregada no meio (planilha mudou) → confere a ficha ATUAL, não a cópia antiga */
   let res='',bom=false;const cf=window.confirm,af=window.alert,MS=[];window.confirm=()=>false;window.alert=m=>{MS.push(String(m))};
@@ -1832,9 +1832,9 @@ const vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo=
   x.auto=Date.now()/1000;x.res=res;ESRES[x.id]=res;   /* v178bt: o resumo da abertura lê daqui (a lista do servidor pode chegar sem o resultado) */
  try{await tfx('esp_av_auto',{id:x.id,res,fim:1})}catch(e){}
   esFala(bom?(tipo==='baixa'?'Baixa feita.':tipo==='parc'?'Renovado em confiança. Ficou '+esRs(r2((+x.esp||valor(pl))-v))+' em aberto.':tipo==='novo'?'Novo anúncio registrado e tarefa mandada para a consultora.':(reat?'Reativação feita':'Renovação feita')+', até '+cv().fim+'. Confirmação do cliente na fila.'):'Não consegui fazer. Confira a ficha de '+esNm(c.cliente)+'.');
-  r.st=bom?'ok':'err';r.tx=res.replace(/^[✔⚠] /,'');esJan(R,0)}}
+  r.st=bom?'ok':'err';r.tx=res.replace(/^[✔⚠] /,'');esJan(ESJ.L,0)}}
  finally{ESRUN=0}
- if(fez)await save();ESJ.volta=()=>{if(eraNt)nt();else if(vt!=='v1')tela(vt)};esJan(R,1);try{bellUp()}catch(e){}}
+ if(fez)await save();if(!ESJ0)ESJ.volta=()=>{if(eraNt)nt();else if(vt!=='v1')tela(vt)};ESJ.fim=1;esJan(ESJ.L,1);/* v278 (dono 28/12): janela terminada não trava o próximo comprovante — o próximo entra na mesma janela, um atrás do outro */try{bellUp()}catch(e){}}
 /* v146: o espectador manda sinal de vida; se parar, faixa no topo do app */
 function esVivoUp(){try{let el=document.getElementById('esviv');const v=TF&&TF.evivo;if(!v||!v.ts||cur==='login'){if(el)el.hidden=true;return}
  const ag=Date.now()/1000-v.ts,hm=new Date(v.ts*1000).toLocaleTimeString('pt-BR').slice(0,5),dd=new Date(v.ts*1000).toLocaleDateString('pt-BR').slice(0,5);let t='',cor='#C62828';
@@ -2734,7 +2734,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=277;
+const VERSAO=278;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
