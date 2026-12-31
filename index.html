@@ -228,6 +228,14 @@ async function conflito(){SO=false;dirty=false;try{localStorage.setItem(LD,'0')}
  /* v272 (dono 26/12): sem ações perdidas, não avisa (o app só recarrega sozinho) */if(pd_.length)alert((pd_.length?'❌ ESTAS AÇÕES AUTOMÁTICAS NÃO FICARAM SALVAS NO APP (refaça à mão; a planilha e a mensagem ao cliente já foram feitas):\n• '+pd_.map(x=>x.t).join('\n• ')+'\n\n':'')+'⚠ OUTRO APARELHO (OU ABA) ALTEROU OS DADOS\n\nPara não apagar o trabalho do outro, este salvamento foi recusado e nada foi sobrescrito. O app vai recarregar com a versão do servidor.'+(g?'\n\nGuardei uma cópia do que este aparelho tinha: no menu BACKUP, procure "Conflito…" caso falte algo.':'')+'\n\nConfira o que você fez há pouco e refaça o que faltar.');location.reload()}
 let revChk=0;async function revConf(){try{if(document.hidden||dirty||!SO||REV==null||cur==='login'||Date.now()-revChk<15000)return;revChk=Date.now();const r=await est('rev');if(r.rev!=null&&+r.rev!==REV&&!dirty){if(cur==='v1')refrescar();else location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)revConf()});setInterval(()=>{kNoite('rev')&&revConf()},120000);
+/* v282 (dono 31/12): 'clico num botão e ele aperta em outro' ao abrir o app — a tela ainda estava se mexendo (avisos/listas entrando por cima).
+   Toque logo depois de a tela se mexer (até 450 ms) é ignorado, e toque que termina num botão diferente do que começou também */
+(function(){let ULT=0,DN=null,ABRIU=performance.now();try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput&&e.value>0.002)ULT=performance.now()}).observe({type:'layout-shift',buffered:false})}catch(e){}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ABRIU=performance.now();ULT=ABRIU+250}});
+ const bt=t=>t&&t.closest?t.closest('button,a,[onclick],.btn,input,select,label,summary'):null;
+ document.addEventListener('pointerdown',e=>{DN={b:bt(e.target),t:performance.now(),mexeu:performance.now()-ULT<450&&performance.now()-ABRIU<5000}},true);
+ document.addEventListener('click',e=>{if(!DN)return;const b=bt(e.target),d=DN;DN=null;if(!e.isTrusted)return;
+  if(d.mexeu||(d.b&&b&&d.b!==b)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();window.__apkL&&__apkL('toque ignorado: a tela se mexeu');try{toast('A tela se mexeu: toque de novo')}catch(x){}}},true)})();
 /* v281 (dono 30/12, Distribuição De Gás 082954 pagou às 23:49, depois do fechamento): NF de dia JÁ FECHADO não espera o próximo fechamento — vai sozinha para a planilha */
 let NFT_=0;async function nfTardia(){if(NFT_||!S||!S.nf||!S.nf.length||!S.fechado||!SO)return;const L=S.nf.filter(n=>{if(n.e50)return false;const d=fdIsoNf(n);return d&&d<=S.fechado});if(!L.length)return;NFT_=1;
  try{await post('NfPlanilha.php',L.map(n=>({cliente:n.cliente,valor:num(n.valor)||vp(n.plano),data:n.data})));const K=new Set(L.map(x=>JSON.stringify(x)));S.nf=S.nf.filter(x=>!K.has(JSON.stringify(x)));await save();
@@ -2739,7 +2747,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=281;
+const VERSAO=282;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
