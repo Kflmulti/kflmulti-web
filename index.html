@@ -244,8 +244,8 @@ setInterval(()=>{try{nfTardia()}catch(e){}},60000);
 /* v283 (dono 31/12): DOIS LIVRES — livre total (seu, só cai com gasto por fora) e livre do mês (vendas líquidas − custo do dia; vai para o total na virada, positivo ou negativo) */
 function lvTotal(m){m=m||metaCalc();return S.lvTot==null?null:r2(S.lvTot-m.gx)}
 function lvMes(m){m=m||metaCalc();return r2(m.livreDia+m.gx)}
-function dispFoto(){try{if(!S||!S.lvOk)return;const t=hoje(),ult=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();if(t.getDate()!==ult||new Date().getHours()<18)return;const g=podeGastar(),v=r2(g.v+g.lim),a=S.dispSnap;if(!a||a.mes!==S.mes||Math.abs(a.v-v)>=1){S.dispSnap={mes:S.mes,v,ts:Date.now()};save()}}catch(e){}}
-setInterval(dispFoto,300000);setTimeout(dispFoto,20000);
+function dispFoto(){try{if(!S||!S.lvOk)return;const t=hoje(),ult=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();if(t.getDate()!==ult)return;const g=podeGastar(),v=r2(g.v+g.lim),a=S.dispSnap;if(!a||a.mes!==S.mes||Math.abs(a.v-v)>=1){S.dispSnap={mes:S.mes,v,ts:Date.now()};save()}}catch(e){}}
+/* v284 (dono 31/12): a foto é tirada no FECHAMENTO do último dia do mês (depois de tudo lançado), não por horário */
 const lvTotEd=run(async()=>{const m=metaCalc(),a=lvTotal(m)??0,r=await pm(`Livre total atual: R$ ${brs(a)}.\nInforme o valor correto (ex: 3500,00):`,brs(a));if(r===null)return;const v=num(r);if(!r.trim()||isNaN(v))return alert('Valor inválido.');S.lvTot=r2(v+m.gx);await save();toast('Livre total: '+brl(v));fin()});
 /* v154: UMA JANELA SÓ — o app instalado e uma aba do Chrome no mesmo celular são duas cópias; as duas trabalhavam sozinhas (esAuto, cobranças)
    e uma atropelava a outra (Escola 018046 26/11: a renovação automática gravou a planilha e o salvamento foi recusado). Agora só a janela
@@ -927,7 +927,7 @@ const fdGo=run(async()=>{window.__apkL&&__apkL('fechamento: envio começou');win
  await envDia()});
 const envDia=run(async()=>{if(!await fila0()){['nfp','rel','bk','grp','nfe'].forEach(k=>fdsSet(k,'skip','não feito: há ações na fila do aparelho'));return}const REF=window.FDREF||iso(new Date()),FDK_=['nf','renovados','pausados','novos','retornados','pagos','primeira'],FDS0_={};FDK_.forEach(k=>FDS0_[k]=new Set((S[k]||[]).map(x=>JSON.stringify(x))));/* v280 (dono 30/12, Distribuição De Gás 082954 pagou às 23:49 no meio do fechamento): guarda o que existia no começo */const d=S.nf.map(n=>({cliente:n.cliente,valor:num(n.valor)||vp(n.plano),data:n.data}));
  fdsSet('nfp','r');try{if(d.length)await post('NfPlanilha.php',d)}catch(e){fdsSet('nfp','err',String(e.message||e).slice(0,80));['rel','bk','grp','nfe'].forEach(k=>fdsSet(k,'skip','não feito: as NFs não foram para a planilha'));throw e}fdsSet('nfp','ok',d.length?d.length+' NF(s) enviada(s)':'nenhuma NF no dia');
- const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */let FDN_=0;FDK_.forEach(k=>{const r_=(S[k]||[]).filter(x=>!FDS0_[k].has(JSON.stringify(x)));if(k==='nf')FDN_=r_.length;S[k]=r_});/* v280: o que entrou DURANTE o fechamento fica para o próximo (não some) */if(FDN_)try{toast(FDN_+' pagamento(s) entraram durante o fechamento: a NF vai sozinha para a planilha em 1 min')}catch(e){}S.fechado=REF>(S.fechado||'')?REF:S.fechado;window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);fdsSet('rel','ok');
+ const t=gerarDia(REF);S.relUlt={ts:Date.now(),ref:REF,t};/* v138: guarda o relatório para reenviar se a internet cair */let FDN_=0;FDK_.forEach(k=>{const r_=(S[k]||[]).filter(x=>!FDS0_[k].has(JSON.stringify(x)));if(k==='nf')FDN_=r_.length;S[k]=r_});/* v280: o que entrou DURANTE o fechamento fica para o próximo (não some) */if(FDN_)try{toast(FDN_+' pagamento(s) entraram durante o fechamento: a NF vai sozinha para a planilha em 1 min')}catch(e){}S.fechado=REF>(S.fechado||'')?REF:S.fechado;try{if(REF===iso(hoje()))dispFoto()}catch(e){}window.FDM=0;window.HDAY='';window.FDREF='';await save();fdb(cur);fdsSet('rel','ok');
  /* v263 (dono 25/12): o backup vai sozinho para o Drive do PC e o espectador manda o relatório no grupo Nfs — tudo acompanhado na janela do fechamento */
  fdsSet('bk','r','enviando…');fdsSet('grp','r','enviando…');
  Promise.allSettled([bkDrive().then(ok=>{if(ok){bkMark('💾 Backup enviado para o PC');fdsSet('bk','r','enviado: esperando o PC salvar no Drive')}else{try{localStorage.setItem('kfl_bk_pend',iso(new Date()))}catch(e){}bkUp();fdsSet('bk','err','não consegui enviar: use BACKUP › COMPARTILHAR')}}),
@@ -2755,7 +2755,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=283;
+const VERSAO=284;
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
