@@ -1170,7 +1170,7 @@ const nfEmit=run(async i=>{const x=NFP.linhas[i],s=nfSit(x),HM=NFP.modo=='homolo
  if(r.ok)alert((HM?'NOTA DE TESTE emitida (não vale)':'NOTA EMITIDA')+'\n\nNFS-e nº '+(r.em.numero||'?')+'\nCliente: '+x.cliente+'\n'+(r.em.gravada?'Número gravado na coluna E da planilha.':HM?'Nada foi gravado na planilha (teste).':'')+(r.em.aviso?'\n\n⚠ '+r.em.aviso:''));else alert(r.em&&r.em.erro?r.em.erro:'Não foi emitida.');await nfLoad();nfv()});
 
 /* ---------- fila: emite uma nota atrás da outra, sozinho ---------- */
-const NFMAX=500;let NFQ=null;const nfFal=m=>{if(NFQ&&!NFQ.mudo&&window.vozFala)window.vozFala(m,1.15)};   /* v163 (dono 07/12): fila 15% mais rápida e frases curtas */
+const NFMAX=600/* v290 (dono 01/01): até R$ 600 (GOLD 30 dias) emite direto; acima disso pede confirmação */;let NFQ=null;const nfFal=m=>{if(NFQ&&!NFQ.mudo&&window.vozFala)window.vozFala(m,1.15)};   /* v163 (dono 07/12): fila 15% mais rápida e frases curtas */
 const nfCl=c=>String(c||'').trim(),nfProb=(c,m)=>nfCl(c)+': '+(/\bCEP\b/i.test(m||'')?'verificar o CEP correto.':'com problema, veja na tela.');
 const nfK=x=>x.linha+'|'+x.data+'|'+x.cliente,nfV=x=>{const n=parseFloat(String(x.valor).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.'));return isNaN(n)?0:n};
 function nfFila(){if(NFQ&&NFQ.on){nfFilaDraw();tela('v6');return}const HM=NFP.modo=='homologacao',L=NFP.linhas.filter(x=>!nfF(x)&&!(x.em&&x.em.status=='incerto')),G={pronta:[],lib:[],espera:[],bloq:[]},inc=NFP.linhas.filter(x=>!nfF(x)&&x.em&&x.em.status=='incerto');L.forEach(x=>G[nfSit(x).k].push(x));
@@ -2755,7 +2755,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=289;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
+const VERSAO=290;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
