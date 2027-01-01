@@ -226,7 +226,7 @@ const revSet=r=>{REV=(r==null||isNaN(+r))?null:+r;try{localStorage.setItem(LR,RE
 const getE=async()=>{const r=await est('get');const rv=r.rev==null?null:+r.rev;let o;if(r.b){o=unb64(r.b);if(!o||typeof o!=='object'||Array.isArray(o)||!('mes' in o))throw Error('os dados do servidor vieram incompletos');}else if(r.estado&&typeof r.estado==='object'&&Object.keys(r.estado).length)o=r.estado;else if(r.novo)o={};else throw Error('o servidor devolveu dados vazios');try{REVOF.set(o,rv)}catch(e){}return o};
 async function conflito(){SO=false;dirty=false;try{localStorage.setItem(LD,'0')}catch(e){}bd();let g=false;try{await Promise.race([est('lost',{b:b64(JSON.stringify(S))}),new Promise((_,r)=>setTimeout(r,8000))]);g=true}catch(e){}const pd_=espPend();if(pd_.length)try{localStorage.setItem('kfl_perdido',JSON.stringify(pd_))}catch(e){}
  /* v272 (dono 26/12): sem ações perdidas, não avisa (o app só recarrega sozinho) */if(pd_.length)alert((pd_.length?'❌ ESTAS AÇÕES AUTOMÁTICAS NÃO FICARAM SALVAS NO APP (refaça à mão; a planilha e a mensagem ao cliente já foram feitas):\n• '+pd_.map(x=>x.t).join('\n• ')+'\n\n':'')+'⚠ OUTRO APARELHO (OU ABA) ALTEROU OS DADOS\n\nPara não apagar o trabalho do outro, este salvamento foi recusado e nada foi sobrescrito. O app vai recarregar com a versão do servidor.'+(g?'\n\nGuardei uma cópia do que este aparelho tinha: no menu BACKUP, procure "Conflito…" caso falte algo.':'')+'\n\nConfira o que você fez há pouco e refaça o que faltar.');location.reload()}
-let revChk=0;async function revConf(){try{if(document.hidden||dirty||!SO||REV==null||cur==='login'||Date.now()-revChk<15000)return;revChk=Date.now();const r=await est('rev');if(r.rev!=null&&+r.rev!==REV&&!dirty){if(cur==='v1')refrescar();else location.reload()}}catch(e){}}
+let revChk=0;async function revConf(){try{if(document.hidden||dirty||!SO||REV==null||cur==='login'||Date.now()-revChk<15000)return;revChk=Date.now();const r=await est('rev');if(r.rev!=null&&+r.rev!==REV&&!dirty){if(cur==='v1')refrescar();else if(!(typeof NFQ!=='undefined'&&NFQ&&NFQ.on))location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)revConf()});setInterval(()=>{kNoite('rev')&&revConf()},120000);
 /* v282 (dono 31/12): 'clico num botão e ele aperta em outro' ao abrir o app — a tela ainda estava se mexendo (avisos/listas entrando por cima).
    Toque logo depois de a tela se mexer (até 450 ms) é ignorado, e toque que termina num botão diferente do que começou também */
@@ -265,7 +265,7 @@ async function instAssume(forca){if(!INST.pas&&instLe()&&instLe().id===INST.id){
  const L=instLe();INST.ok=false;
  if(L&&L.id!==INST.id&&Date.now()-L.ts<12000){instMsg({t:'quero',de:INST.id});await new Promise(r=>{instEsp=r;setTimeout(r,3000)});instEsp=null}
  INST.pas=false;instGrava();instTela();
- try{revChk=0;const r=await est('rev');if(r.rev!=null&&+r.rev!==REV){if(!dirty){toast('🔄 Atualizando com o que a outra janela salvou…');if(cur==='v1')await refrescar();else{location.reload();return}}}}catch(e){}
+ try{revChk=0;const r=await est('rev');if(r.rev!=null&&+r.rev!==REV){if(!dirty){toast('🔄 Atualizando com o que a outra janela salvou…');if(cur==='v1')await refrescar();else if(!(typeof NFQ!=='undefined'&&NFQ&&NFQ.on)){location.reload();return}}}}catch(e){}
  INST.ok=true}
 function instRecebe(m){if(!m||m.de===INST.id)return;if(m.t==='quero')instSolta();else if(m.t==='liberei'&&instEsp)instEsp();else if(m.t==='assumi'&&!INST.pas)instSolta()}
 try{INST.bc=new BroadcastChannel('kfl_inst');INST.bc.onmessage=e=>instRecebe(e.data)}catch(e){}
@@ -1826,7 +1826,7 @@ async function esAuto(){ESMOT0=ESRUN?'outra ação automática já está rodando
  if(!J.length){ESTRY=0;if(PG.length)esEscolhe(PG[0]);else if(PP.length)esParcial(PP[0]);else if(PN.length)esNovo(PN[0]);return}
  ESRUN=1;try{try{await sq}catch(e){}/* v155: espera o salvamento em andamento terminar antes de conferir a versão */
   if(dirty){ESMOT0='esperando terminar de salvar uma alteração';ESRUN=0;esRetry();return}
-  const rv_=await est('rev');if(rv_.rev!=null&&+rv_.rev!==REV){ESMOT0='a planilha mudou em outro aparelho: atualizei e confiro de novo';ESRUN=0;if(!dirty){toast('🔄 Atualizando antes da ação automática…');if(cur==='v1')await refrescar();else{location.reload();return}}esRetry();return}}catch(e){ESMOT0='sem resposta do servidor ao conferir a planilha';ESRUN=0;esRetry();return}
+  const rv_=await est('rev');if(rv_.rev!=null&&+rv_.rev!==REV){ESMOT0='a planilha mudou em outro aparelho: atualizei e confiro de novo';ESRUN=0;if(!dirty){toast('🔄 Atualizando antes da ação automática…');if(cur==='v1')await refrescar();else if(!(typeof NFQ!=='undefined'&&NFQ&&NFQ.on)){location.reload();return}}esRetry();return}}catch(e){ESMOT0='sem resposta do servidor ao conferir a planilha';ESRUN=0;esRetry();return}
  if(INST.pas||document.hidden){ESMOT0='o app saiu da tela ou está em outra janela';ESRUN=0;return}
  ESTRY=0;
 const ESJ0=ESJ&&ESJ.fim?ESJ:null,vt=cur,eraNt=!!$('#ntroot'),R=J.map(j=>({cli:j.c.cliente.trim(),tx:j.tipo==='novo'?'novo anúncio '+esNovoNome(j.c)+' '+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…':j.tipo==='parc'?'renovação em confiança: '+brl(j.v)+' de '+brl(+j.x.esp||150)+'…':j.tipo==='baixa'?'baixa de '+brl(j.v)+'…':j.tipo==='baixap'?'baixa parcial de '+brl(j.v)+' (dívida de '+brl(num(j.c.pg))+')…':(j.reat?'reativação ':'renovação ')+ES_GL[Math.round(j.v)][1]+' '+brl(j.v)+'…',st:'run',i:j.i,v:j.v,tipo:j.tipo,tel:ntFone(j.c)}));ESJ={L:(ESJ0?ESJ0.L:[]).concat(R),volta:ESJ0?ESJ0.volta:null,v0:ESJ0?ESJ0.v0:1};esJan(ESJ.L,0);let fez=0;esFala(J.length>1?'Encontrei '+J.length+' pagamentos para lançar.':'Encontrei um pagamento para lançar.');
@@ -2755,7 +2755,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=284;
+const VERSAO=285;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
