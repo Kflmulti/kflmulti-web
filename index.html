@@ -1915,14 +1915,14 @@ function amrMonta(mes,vend,desp){const ky=s=>{const p=String(s).split('/');retur
  (vend||[]).forEach((x,i)=>L.push({o:0,i,ky:ky(x.data),dt:x.data,d:'recebimento n/mês',g:r2(+x.valor||0),h:'',k:x.cliente,l:x.numero||'',m:''}));
  (desp||[]).forEach((x,i)=>L.push({o:1,i,ky:ky(x.dt),dt:x.dt,d:x.d,g:'',h:r2(+x.v||0),k:'',l:'',m:x.f||x.d}));
  L.sort((a,b)=>a.ky<b.ky?-1:a.ky>b.ky?1:a.o-b.o||a.i-b.i);return L}
-const AMV={},amrVend=async mes=>{const j=await nfx('amr_vendas',{mes});AMV[mes]=j;return j};
+const AMV={},amrVend=async mes=>{const j=await nfx('amr_vendas',{mes}),T_=j.vendas||[];j.todas=T_;j.vendas=T_.filter(x=>/^\d+$/.test(String(x.numero||'').trim()));j.fora=T_.filter(x=>!/^\d+$/.test(String(x.numero||'').trim()));AMV[mes]=j;return j};/* v288 (dono 01/01): na AMR (contador) só entram as vendas com NF emitida (número só de algarismos); sem número ou SEM-NF ficam fora */
 /* ===== v43: sino de avisos (mensagens da Central para enviar) ===== */
 function bellUp(){{const b0=document.getElementById('bell');if(b0)b0.style.display='none';return}/* v247 (dono 24/12): sem o sininho na tela principal — os avisos chegam pelas notificações do celular (APK) */let b=document.getElementById('bell');if(!b){b=document.createElement('button');b.id='bell';b.style.cssText='position:fixed;left:14px;bottom:96px;z-index:60;width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:#F57C00;color:#fff;font-size:24px;box-shadow:0 2px 8px #0005;display:none';b.innerHTML='🔔<span id="bellN" style="position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#C62828;color:#fff;font-size:13px;line-height:22px;font-weight:700"></span>';b.onclick=()=>{try{nt()}catch(e){}};document.body.appendChild(b)}
  let n=0;try{n=(typeof S!=='undefined'&&S&&S.mes&&window.S_OK)?ntCnt():0}catch(e){}const off=cur!=='v1';
  b.style.display=n>0&&!off?'block':'none';const e=document.getElementById('bellN');if(e)e.textContent=n>99?'99+':n}
 setInterval(()=>{try{window.KFL_BG!==1&&bellUp()}catch(e){}},30000);
 /* ===== v34: AMR — hoje e previsão otimista do mês ===== */
-function amrPrev(j,rows){const T=hoje(),Tk=iso(T),fimM=new Date(T.getFullYear(),T.getMonth()+1,0),rec=r2((j.vendas||[]).reduce((a,x)=>a+(+x.valor||0),0)),des=r2((rows||[]).reduce((a,x)=>a+x.v,0)),
+function amrPrev(j,rows){const T=hoje(),Tk=iso(T),fimM=new Date(T.getFullYear(),T.getMonth()+1,0),rec=r2((j.todas||j.vendas||[]).reduce((a,x)=>a+(+x.valor||0),0)),des=r2((rows||[]).reduce((a,x)=>a+x.v,0)),
  nfs=S.nf||[],hv=r2(nfs.reduce((a,n)=>a+(num(n.valor)||vp(n.plano)),0)),P=[];
  ativos().filter(pend).forEach(c=>{const d=pd(c.datapg);let k=d?iso(d):Tk;if(k<Tk)k=Tk;const v=vp(c.plano)||num(c.pg);if(v>0)P.push({n:c.cliente,k,v})});
  const ult=new Date(T);ult.setDate(ult.getDate()+7);const lim=ult>fimM?fimM:ult,lk=iso(lim),R=[];let acc=r2(rec+hv),tp=0;
@@ -2014,9 +2014,9 @@ function agNotify(){try{if(!('Notification' in window)||Notification.permission!
 const agRel=ref=>{const c=agDay(ref||iso(hoje())).c;return '*📅 COMPROMISSOS:*\n'+(c.length?c.map(a=>`${a.done?'✅':'🕒'} ${a.hr?a.hr+' ':''}${a.t}`).join('\n'):'Nenhum compromisso.')+'\n\n'};
 const agRelFala=()=>{const c=agDay(iso(hoje())).c;return c.length?`Compromissos de hoje ${c.length}: ${c.map(agFala).join('; ')}.`:'Nenhum compromisso hoje.'};
 async function amrResumo(k){const el=$('#amrsum');if(!el)return;const mes=amrMes(k),rows=(amrRef(k)||{}).rows||[];
- try{const j=await amrVend(mes),rec=r2(j.vendas.reduce((a,x)=>a+(+x.valor||0),0)),des=r2(rows.reduce((a,x)=>a+x.v,0)),sn=j.vendas.filter(x=>!x.numero).length;if(!$('#amrsum'))return;
+ try{const j=await amrVend(mes),rec=r2(j.vendas.reduce((a,x)=>a+(+x.valor||0),0)),des=r2(rows.reduce((a,x)=>a+x.v,0)),sn=(j.fora||[]).length,snV=r2((j.fora||[]).reduce((a,x)=>a+(+x.valor||0),0));if(!$('#amrsum'))return;
   const ln=(t,v,c)=>`<div style="display:flex;justify-content:space-between;gap:8px;line-height:1.9;color:${c||'#333'}"><span style="flex:1;min-width:0">${t}</span><b style="flex:none;white-space:nowrap">${v}</b></div>`;
-  $('#amrsum').innerHTML=ln('Vendas (NFs da planilha) — '+j.vendas.length,brl(rec),'#1B5E20')+(sn?`<div style="color:#C62828;font-size:13px">⚠ ${sn} venda(s) ainda sem número de NF (saem em branco)</div>`:'')+ln('Despesas e estornos — '+rows.length,brl(des),'#C62828')+ln('Lucro',brl(r2(rec-des)),rec-des>=0?'#1B5E20':'#B71C1C')+`<div style="color:#888;font-size:13px">Imposto estimado (${PP()}%, fora do cálculo): ${brl(r2(rec*IP()/100))}</div>`+(k===amrKey(S.mes)?amrPrevHtml(j,rows):'')}catch(e){if($('#amrsum'))$('#amrsum').innerHTML='<div style="color:#C62828">Não consegui ler as vendas da planilha: '+esc(e.message)+'</div>'}}
+  $('#amrsum').innerHTML=ln('Vendas (NFs da planilha) — '+j.vendas.length,brl(rec),'#1B5E20')+(sn?`<div style="color:#C62828;font-size:13px">⚠ ${sn} venda(s) sem NF emitida: ficam fora da AMR (${brl(snV)})</div>`:'')+ln('Despesas e estornos — '+rows.length,brl(des),'#C62828')+ln('Lucro',brl(r2(rec-des)),rec-des>=0?'#1B5E20':'#B71C1C')+`<div style="color:#888;font-size:13px">Imposto estimado (${PP()}%, fora do cálculo): ${brl(r2(rec*IP()/100))}</div>`+(k===amrKey(S.mes)?amrPrevHtml(j,rows):'')}catch(e){if($('#amrsum'))$('#amrsum').innerHTML='<div style="color:#C62828">Não consegui ler as vendas da planilha: '+esc(e.message)+'</div>'}}
 const amr=run(async k=>{k=(typeof k==='string'&&k)?k:(amrPend()[0]||amrKey(S.mes));const cur=k===amrKey(S.mes),R=amrRef(k)||{rows:[]},ok=!cur&&(S.amrOk||{})[k],ks=[amrKey(S.mes),...Object.keys(S.amrH||{}).sort().reverse()].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),nI=cur?amrImpL().length:0;
  $('#v6').innerHTML=`<h2>AMR — ${esc(amrNome(amrMes(k)))}</h2><div class="g2" style="margin-bottom:6px">${ks.map(x=>btn((x===amrKey(S.mes)?'Mês atual · ':'')+amrNome(amrMes(x))+((S.amrOk||{})[x]||x===amrKey(S.mes)?'':' ⚠'),x===k?'#1565C0':'#78909C',`amr('${x}')`)).join('')}</div>
  ${!cur&&!ok?`<div class="card" style="background:#FFF3E0;border-color:#FF9800;line-height:1.5">📑 <b>AMR de ${esc(amrNome(amrMes(k)))} pronta.</b> Baixe o arquivo, confira e conclua.</div>`:''}${ok?'<div class="card" style="background:#E8F5E9;line-height:1.5">✅ Mês concluído.</div>':''}
@@ -2755,7 +2755,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=287;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
+const VERSAO=288;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
