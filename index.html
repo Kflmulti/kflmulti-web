@@ -470,7 +470,10 @@ function oper(){const v=vence().length,P=S.pausados.length,ent=r2(((S.hist||{})[
  <div class="g3">${st('REN. HOJE',S.renovados.length,'#2E7D32')}${st('RET. HOJE',S.retornados.length,'#4CAF50')}${st('NOVOS HOJE',S.novos.length,'#388E3C')}</div>
  <div class="g3">${st('REN. MÊS',M.ren,'#00796B')}${st('1ª RENOVA MÊS',M.pri,'#546E7A')}${st('NOVOS MÊS',M.nov,'#1B5E20')}</div>
  <div class="card st" style="margin:18px 0"><span style="font-size:22px">ENTRADA HOJE</span><strong style="color:#00C853;font-size:40px">${brl(ent)}</strong></div>
- ${btn('GESTÃO FINANCEIRA','#2E7D32','fin()')}${btn('🏢 RELATÓRIO DA EMPRESA (VOZ)','#6A1B9A','vozEmpresa()')}${btn('RELATÓRIO COMPLETO','#1976D2','relDia()')}${btn('🌙 FECHAR O DIA','#2E7D32','fechaDia()')}${S.relUlt&&S.relUlt.t?btn('📄 REENVIAR ÚLTIMO RELATÓRIO ('+S.relUlt.ref.slice(8)+'/'+S.relUlt.ref.slice(5,7)+')','#455A64','relUlt()'):''}${btn('🧾 NOTAS FISCAIS','#B45309','nfs()')}${btn('VOLTAR','#9E9E9E',"tela('v1');lista()")}`;tela('v2')}
+ ${btn('GESTÃO FINANCEIRA','#2E7D32','fin()')}${btn('🏢 RELATÓRIO DA EMPRESA (VOZ)','#6A1B9A','vozEmpresa()')}${btn('RELATÓRIO COMPLETO','#1976D2','relDia()')}${btn('🌙 FECHAR O DIA','#2E7D32','fechaDia()')}${S.relUlt&&S.relUlt.t?btn('📄 REENVIAR ÚLTIMO RELATÓRIO ('+S.relUlt.ref.slice(8)+'/'+S.relUlt.ref.slice(5,7)+')','#455A64','relUlt()'):''}${btn('🧾 NOTAS FISCAIS','#B45309','nfs()')}${btn('📱 NÚMERO DA CONSULTORA'+(consTel()?' ✔':''),'#455A64','consTelEd()')}${btn('VOLTAR','#9E9E9E',"tela('v1');lista()")}`;tela('v2')}
+/* v291 (dono 02/01): o aviso de arte gerada abre a conversa da CONSULTORA — o número fica só neste celular (localStorage), nunca vai ao servidor */
+function consTel(){try{let d=String(localStorage.getItem('kfl_cons_tel')||'').replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);return d.length===10||d.length===11?d:''}catch(e){return ''}}
+function consTelEd(){const a=consTel(),v=prompt('Número do WhatsApp da consultora (com DDD). Fica guardado só neste celular.',a);if(v===null)return;let d=String(v).replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);if(d&&!(d.length===10||d.length===11))return alert('Número inválido: use DDD + número.');try{d?localStorage.setItem('kfl_cons_tel',d):localStorage.removeItem('kfl_cons_tel')}catch(e){}toast(d?'Número da consultora guardado ✔':'Número da consultora apagado');oper()}
 const cpId=async i=>{const t=String((C[i]||{}).cliente||'').trim();if(!t)return;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}toast(ok?'Copiado: '+t:'Não consegui copiar')};
 /* v160 (dono 07/12, Reforma 082210): renovação ANTECIPADA — cliente ativo com o fim depois de hoje: o início é o dia do fim (não perde nenhum dia) */
 const iniRen=c=>{const f=pd(c&&c.fim),h=hoje();return f&&f>h&&/^OK/i.test(String((c&&c.ativo)||'').trim())?f:h};
@@ -2755,7 +2758,7 @@ $('#bA').onclick=()=>{modo='ATIVOS';$('#q').value='';lista();refrescar()};$('#bP
 (function(){const d=document.getElementById('dn');if(!d)return;const u=()=>{try{const e=document.documentElement,r=e.scrollHeight-window.innerHeight-window.scrollY;d.style.display=(cur!=='login'&&r>150)?'block':'none'}catch(x){}};window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setInterval(()=>{window.KFL_BG!==1&&u()},600)})();
 </script>
 <script>window.__apkL&&__apkL("script principal terminou");</script><script id="ver">
-const VERSAO=290;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
+const VERSAO=291;/* v285 (dono 01/01): o app não recarrega sozinho enquanto a emissão das NFs em sequência está rodando */
 (()=>{const K='kfl_ver',$=s=>document.querySelector(s),isV1=()=>{try{return cur==='v1'}catch(e){return false}};
  const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
  const lb=mk('verlb','position:fixed;left:8px;bottom:3px;font-size:10px;color:#888;opacity:.7;z-index:5;pointer-events:none');lb.textContent='v'+VERSAO;lb.hidden=true;
@@ -3730,7 +3733,8 @@ window.vozInicio=()=>{if(!SR||document.hidden||window.__noAuto)return;const h=ne
    const G={};Object.keys(PE).forEach(id=>{if(ag-PE[id]<45000||ocup)return;delete PE[id];mud=1;const x=L.find(q=>q&&q.id===id);if(!x)return;
      if(x.auto||(typeof ESRES!=='undefined'&&ESRES[id])||/^✔/.test(x.res||'')||feitos.has(nmK(x.cli))){window.__apkL&&__apkL('aviso não enviado (a baixa já cuidou): '+String(x.cli||'').trim());return}   /* v261 (Ótica 044716, 25/12): vinha um 2º aviso "na conversa do cliente" */   /* a baixa automática já cuidou: a notificação do processo basta */
      const tit=String(x.cli||'Espectador').trim(),sb_=String((ES_SB&&ES_SB[x.st])||'').trim(),tx=String(x.tx||(+x.v>0?'💳 Comprovante de '+brl(+x.v)+(sb_?' · '+sb_:''):sb_||'Novidade do espectador')).trim();
-     const g=G[tit.toLowerCase()]=G[tit.toLowerCase()]||{id,tit,tx:[],tel:''};if(!g.tx.includes(tx))g.tx.push(tx);if(!g.tel)g.tel=String(x.tel||'').replace(/\D/g,'')});
+     const art_=x.tp==='arte'&&/arte gerada/i.test(x.tx||''),gk_=(art_?'arte|':'')+tit.toLowerCase();   /* v291: arte gerada = notificação separada que abre a conversa da consultora */
+     const g=G[gk_]=G[gk_]||{id:art_?'arte'+id:id,tit:art_?'🎨 '+tit:tit,tx:[],tel:art_?consTel():'',art:art_};if(!g.tx.includes(tx))g.tx.push(tx);if(!g.tel&&!g.art)g.tel=String(x.tel||'').replace(/\D/g,'')});
    Object.values(G).forEach(g=>{try{KFLAPK.aviso(String(g.id),g.tit,g.tx.join(' · '),g.tel)}catch(e){}});
    if(mud){V=V.slice(-400);localStorage.setItem(K_,JSON.stringify(V));try{localStorage.setItem(PK_,JSON.stringify(PE))}catch(e){}}}catch(e){}};
  setInterval(tick,15000);setTimeout(tick,8000);
